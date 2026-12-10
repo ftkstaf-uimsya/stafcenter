@@ -657,7 +657,6 @@ export function SarprasProvider({ children }: { children: React.ReactNode }) {
           (data.lecturers as Lecturer[]).map((item) => ({
             ...item,
             is_active: item.is_active !== false,
-            email: item.email || "",
             phone: item.phone || "",
             notes: item.notes || "",
           }))
@@ -668,11 +667,8 @@ export function SarprasProvider({ children }: { children: React.ReactNode }) {
           (data.courses as Course[]).map((item) => ({
             ...item,
             semester: Number(item.semester) || 1,
-            curriculum_year: Number(item.curriculum_year) || 2024,
-            sks_theory: Number(item.sks_theory) || 0,
-            sks_practice: Number(item.sks_practice) || 0,
+            sks: Number(item.sks) || 0,
             is_active: item.is_active !== false,
-            description: item.description || "",
           }))
         );
       }
@@ -3164,22 +3160,17 @@ export function SarprasProvider({ children }: { children: React.ReactNode }) {
             action: "insert_lecturer",
             data: {
               id,
-              nidn_nip: payload.nidn_nip,
               full_name: payload.full_name,
               homebase_prodi: payload.homebase_prodi,
               ...(extendedMasterReady ? { unit_id: payload.unit_id || null } : {}),
-              employment_status: payload.employment_status,
-              academic_rank: payload.academic_rank || "-",
-              email: payload.email || null,
               phone: payload.phone || null,
-              office_room_id: payload.office_room_id || null,
               is_active: payload.is_active,
               notes: payload.notes || null,
             },
           },
           "Menambah Data Dosen",
           "Dosen Tersimpan di Supabase",
-          `${newItem.nidn_nip} (${newItem.full_name}) berhasil disimpan.`
+          `${newItem.full_name} berhasil disimpan.`
         );
         return;
       }
@@ -3187,7 +3178,7 @@ export function SarprasProvider({ children }: { children: React.ReactNode }) {
       notify(
         "success",
         "Data Dosen Ditambahkan",
-        `${newItem.nidn_nip} (${newItem.full_name}) berhasil dicatat.`
+        `${newItem.full_name} berhasil dicatat.`
       );
     },
     [
@@ -3241,9 +3232,6 @@ export function SarprasProvider({ children }: { children: React.ReactNode }) {
       const target = lecturers.find((l) => l.id === id);
       const applyLocalDelete = () => {
         setLecturers((prev) => prev.filter((item) => item.id !== id));
-        setCourses((prev) =>
-          prev.map((c) => (c.lecturer_id === id ? { ...c, lecturer_id: null } : c))
-        );
         removeEntityArtifactsLocal("lecturer", id);
       };
 
@@ -3293,24 +3281,17 @@ export function SarprasProvider({ children }: { children: React.ReactNode }) {
             action: "insert_course",
             data: {
               id,
-              code: payload.code,
               name: payload.name,
               prodi: payload.prodi,
               ...(extendedMasterReady ? { unit_id: payload.unit_id || null } : {}),
               semester: payload.semester,
-              curriculum_year: payload.curriculum_year,
-              sks_theory: payload.sks_theory,
-              sks_practice: payload.sks_practice,
-              course_type: payload.course_type,
-              lecturer_id: payload.lecturer_id || null,
-              preferred_room_id: payload.preferred_room_id || null,
+              sks: payload.sks,
               is_active: payload.is_active,
-              description: payload.description || null,
             },
           },
           "Menambah Mata Kuliah",
           "Mata Kuliah Tersimpan",
-          `${newItem.code} (${newItem.name}) berhasil disimpan ke database.`
+          `${newItem.name} berhasil disimpan ke database.`
         );
         return;
       }
@@ -3318,7 +3299,7 @@ export function SarprasProvider({ children }: { children: React.ReactNode }) {
       notify(
         "success",
         "Mata Kuliah Ditambahkan",
-        `${newItem.code} (${newItem.name}) berhasil didaftarkan.`
+        `${newItem.name} berhasil didaftarkan.`
       );
     },
     [
@@ -3380,7 +3361,7 @@ export function SarprasProvider({ children }: { children: React.ReactNode }) {
           { action: "delete_course", id },
           "Menghapus Mata Kuliah",
           "Mata Kuliah Dihapus",
-          `${target?.code || ""} (${target?.name || ""}) telah dihapus.`,
+          `${target?.name || ""} telah dihapus.`,
           applyLocalDelete
         );
       }
@@ -3389,7 +3370,7 @@ export function SarprasProvider({ children }: { children: React.ReactNode }) {
       notify(
         "info",
         "Mata Kuliah Dihapus",
-        `${target?.code || ""} telah dihapus dari daftar Makul.`
+        `${target?.name || ""} telah dihapus dari daftar Makul.`
       );
       return { ok: true };
     },

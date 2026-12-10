@@ -8,11 +8,9 @@ import {
   Trash2,
 } from "lucide-react";
 import { useSarpras } from "@/lib/supabase/sarpras-context";
-import {
-  Lecturer,
-  LecturerAcademicRank,
-  LecturerEmploymentStatus,
-} from "@/types/sarpras";
+import { useJadwal } from "@/lib/akademik/use-jadwal";
+import { DAY_LABELS, formatPeriodLabel, formatTimeRange } from "@/lib/akademik/schedule";
+import { Lecturer } from "@/types/sarpras";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -30,26 +28,12 @@ import { ErrorStateView, LoadingStateView } from "@/components/ui/data-states";
 import { MasterAdminGuard } from "@/components/sarpras/master-admin-guard";
 import { PageHeader } from "@/components/ui/page-header";
 
-const EMPLOYMENT_STATUSES: LecturerEmploymentStatus[] = [
-  "Dosen Tetap",
-  "Dosen Tidak Tetap",
-  "Dosen Tamu",
-];
-
-const ACADEMIC_RANKS: LecturerAcademicRank[] = [
-  "-",
-  "Tenaga Pengajar",
-  "Asisten Ahli",
-  "Lektor",
-  "Lektor Kepala",
-  "Guru Besar",
-];
-
 export function DosenView() {
   const {
     lecturers,
     courses,
     rooms,
+    academicClasses,
     campusUnits,
     canAccessPage,
     defaultHomeHref,
@@ -60,8 +44,8 @@ export function DosenView() {
     deleteLecturer,
   } = useSarpras();
 
+  const { data: jadwal } = useJadwal();
   const [searchQuery, setSearchQuery] = useState("");
-  const [filterStatus, setFilterStatus] = useState("ALL");
   const [filterActive, setFilterActive] = useState("ALL");
   const [hiddenColumnKeys, setHiddenColumnKeys] = useState<string[]>([]);
 
@@ -70,17 +54,10 @@ export function DosenView() {
   const [editingItem, setEditingItem] = useState<Lecturer | null>(null);
   const [formError, setFormError] = useState("");
 
-  const [nidnNip, setNidnNip] = useState("");
   const [fullName, setFullName] = useState("");
   const [unitId, setUnitId] = useState("");
   const [homebaseProdi, setHomebaseProdi] = useState("");
-  const [employmentStatus, setEmploymentStatus] =
-    useState<LecturerEmploymentStatus>("Dosen Tetap");
-  const [academicRank, setAcademicRank] =
-    useState<LecturerAcademicRank>("Asisten Ahli");
-  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [officeRoomId, setOfficeRoomId] = useState("");
   const [isActive, setIsActive] = useState("true");
   const [notes, setNotes] = useState("");
 
@@ -106,22 +83,36 @@ export function DosenView() {
       const q = searchQuery.trim().toLowerCase();
       const matchSearch =
         !q ||
-        l.nidn_nip.toLowerCase().includes(q) ||
         l.full_name.toLowerCase().includes(q) ||
         l.homebase_prodi.toLowerCase().includes(q) ||
-        (l.email || "").toLowerCase().includes(q) ||
         (l.phone || "").toLowerCase().includes(q);
-      const matchStatus =
-        filterStatus === "ALL" || l.employment_status === filterStatus;
       const matchActive =
         filterActive === "ALL" ||
         (filterActive === "ACTIVE" ? l.is_active : !l.is_active);
-      return matchSearch && matchStatus && matchActive;
+      return matchSearch && matchActive;
     });
-  }, [lecturers, searchQuery, filterStatus, filterActive]);
+  }, [lecturers, searchQuery, filterActive]);
 
-  const activeFilterCount =
-    (filterStatus !== "ALL" ? 1 : 0) + (filterActive !== "ALL" ? 1 : 0);
+  // Beban mengajar dihitung dari jadwal periode aktif: SKS dihitung sekali per (kelas, makul).
+  const teachingByLecturer = useMemo(() => {
+    const result = new Map<string, { sessions: number; sks: number }>();
+    if (!jadwal) return result;
+    const seen = new Set<string>();
+    for (const s of jadwal.schedules) {
+      if (!s.lecturer_id) continue;
+      const entry = result.get(s.lecturer_id) ?? { sessions: 0, sks: 0 };
+      entry.sessions += 1;
+      const key = `${s.lecturer_id}|${s.class_id}|${s.course_id}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        entry.sks += courses.find((c) => c.id === s.course_id)?.sks ?? 0;
+      }
+      result.set(s.lecturer_id, entry);
+    }
+    return result;
+  }, [courses, jadwal]);
+
+  const activeFilterCount = filterActive !== "ALL" ? 1 : 0;
 
   if (!canAccessPage("dosen")) {
     return (
@@ -156,16 +147,11 @@ export function DosenView() {
 
   const openAddModal = () => {
     setEditingItem(null);
-    setNidnNip("");
     setFullName("");
     const firstUnit = academicUnitOptions[0];
     setUnitId(firstUnit?.id || "");
     setHomebaseProdi(firstUnit?.name || "");
-    setEmploymentStatus("Dosen Tetap");
-    setAcademicRank("Asisten Ahli");
-    setEmail("");
     setPhone("");
-    setOfficeRoomId("");
     setIsActive("true");
     setNotes("");
     setFormError("");
@@ -174,7 +160,6 @@ export function DosenView() {
 
   const openEditModal = (item: Lecturer) => {
     setEditingItem(item);
-    setNidnNip(item.nidn_nip);
     setFullName(item.full_name);
     const matchedUnit =
       campusUnits.find((u) => u.id === item.unit_id) ||
@@ -185,11 +170,7 @@ export function DosenView() {
       );
     setUnitId(matchedUnit?.id || "");
     setHomebaseProdi(matchedUnit?.name || item.homebase_prodi);
-    setEmploymentStatus(item.employment_status);
-    setAcademicRank(item.academic_rank);
-    setEmail(item.email || "");
     setPhone(item.phone || "");
-    setOfficeRoomId(item.office_room_id || "");
     setIsActive(item.is_active ? "true" : "false");
     setNotes(item.notes || "");
     setFormError("");
@@ -198,36 +179,30 @@ export function DosenView() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanCode = nidnNip.trim();
-    const cleanName = fullName.trim();
+    const cleanName = fullName.trim().replace(/\s+/g, " ");
     const selectedUnit = campusUnits.find((u) => u.id === unitId);
     const cleanProdi = (selectedUnit?.name || homebaseProdi).trim();
 
-    if (!cleanCode || !cleanName || !cleanProdi) {
-      setFormError("NIDN/NIP, Nama Lengkap, dan Program Studi wajib diisi.");
+    if (!cleanName || !cleanProdi) {
+      setFormError("Nama Lengkap dan Program Studi wajib diisi.");
       return;
     }
 
-    const dupCode = lecturers.some(
+    const dupName = lecturers.some(
       (l) =>
-        l.nidn_nip.toLowerCase() === cleanCode.toLowerCase() &&
+        l.full_name.toLowerCase() === cleanName.toLowerCase() &&
         l.id !== editingItem?.id
     );
-    if (dupCode) {
-      setFormError(`NIDN/NIP "${cleanCode}" sudah terdaftar pada dosen lain.`);
+    if (dupName) {
+      setFormError(`Dosen "${cleanName}" sudah terdaftar.`);
       return;
     }
 
     const payload = {
-      nidn_nip: cleanCode,
       full_name: cleanName,
       homebase_prodi: cleanProdi,
       unit_id: selectedUnit?.id || null,
-      employment_status: employmentStatus,
-      academic_rank: academicRank,
-      email: email.trim(),
       phone: phone.trim(),
-      office_room_id: officeRoomId || null,
       is_active: isActive === "true",
       notes: notes.trim(),
     };
@@ -243,62 +218,39 @@ export function DosenView() {
   const columns: DataTableColumn<Lecturer>[] = [
     {
       key: "identity",
-      header: "NIDN / NIP & Nama Dosen",
+      header: "Nama Dosen",
       render: (row) => (
         <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="px-2 py-0.5 text-xs font-mono font-bold rounded bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-slate-100">
-              {row.nidn_nip}
-            </span>
-            <Badge tone={row.is_active ? "success" : "neutral"}>
-              {row.is_active ? "Aktif" : "Nonaktif"}
-            </Badge>
-          </div>
           <p className="font-bold text-slate-900 dark:text-slate-100">
             {row.full_name}
           </p>
-          <p className="text-xs text-slate-600 dark:text-slate-400">
-            {row.academic_rank !== "-" ? `${row.academic_rank} • ` : ""}
-            {row.employment_status}
-          </p>
+          <Badge tone={row.is_active ? "success" : "neutral"}>
+            {row.is_active ? "Aktif" : "Nonaktif"}
+          </Badge>
         </div>
       ),
     },
     {
-      key: "prodi_room",
-      header: "Homebase & Ruang Kerja",
-      render: (row) => {
-        const office = rooms.find((r) => r.id === row.office_room_id);
-        return (
-          <div className="text-xs space-y-1">
-            <p className="font-semibold text-slate-900 dark:text-slate-100">
-              {row.homebase_prodi}
-            </p>
-            <p className="text-slate-600 dark:text-slate-400">
-              Ruang:{" "}
-              <span className="font-mono font-semibold">
-                {office ? `${office.code} (${office.name})` : "-"}
-              </span>
-            </p>
-          </div>
-        );
-      },
+      key: "prodi",
+      header: "Homebase",
+      render: (row) => (
+        <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+          {row.homebase_prodi}
+        </p>
+      ),
     },
     {
       key: "contact",
-      header: "Kontak & Ampuan Makul",
+      header: "Kontak & Beban Mengajar",
       render: (row) => {
-        const courseCount = courses.filter((c) => c.lecturer_id === row.id).length;
+        const load = teachingByLecturer.get(row.id);
         return (
           <div className="text-xs space-y-0.5">
             <p className="font-mono text-slate-900 dark:text-slate-100">
               {row.phone || "-"}
             </p>
-            <p className="text-slate-600 dark:text-slate-400 truncate max-w-[200px]">
-              {row.email || "-"}
-            </p>
-            <p className="text-[11px] font-semibold text-[#1E3A5F] dark:text-sky-400">
-              {courseCount} mata kuliah diampu
+            <p className="text-[11px] font-semibold text-campus-navy dark:text-sky-400">
+              {load ? `${load.sessions} sesi • ${load.sks} SKS` : "Belum ada jadwal"}
             </p>
           </div>
         );
@@ -339,19 +291,17 @@ export function DosenView() {
     },
   ];
 
-  const drawerCourses = selectedLecturer
-    ? courses.filter((c) => c.lecturer_id === selectedLecturer.id)
-    : [];
-  const drawerRoom = selectedLecturer
-    ? rooms.find((r) => r.id === selectedLecturer.office_room_id)
-    : null;
+  const drawerSessions =
+    selectedLecturer && jadwal
+      ? jadwal.schedules.filter((s) => s.lecturer_id === selectedLecturer.id)
+      : [];
 
   return (
     <div className="space-y-5">
       <PageHeader
         icon={GraduationCap}
         title="Data Master Dosen"
-        description="Kelola daftar dosen homebase kampus untuk referensi pengampu mata kuliah dan peminjaman fasilitas."
+        description="Daftar dosen pengampu sesuai jadwal kuliah SIAKAD, untuk referensi jadwal dan peminjaman fasilitas."
         actions={
           <>
             <Button type="button" variant="primary" onClick={openAddModal}>
@@ -371,7 +321,7 @@ export function DosenView() {
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Ketik NIDN/NIP, nama dosen, atau prodi..."
+            placeholder="Ketik nama dosen, prodi, atau nomor telepon..."
             aria-label="Cari data dosen"
             className="min-h-[44px] w-full sm:w-72 px-3 py-2 text-xs rounded-md border border-slate-400 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] dark:focus-visible:ring-sky-400"
           />
@@ -379,21 +329,8 @@ export function DosenView() {
           <FilterPopover
             title="Filter Data Dosen"
             activeCount={activeFilterCount}
-            onResetAll={() => {
-              setFilterStatus("ALL");
-              setFilterActive("ALL");
-            }}
+            onResetAll={() => setFilterActive("ALL")}
             groups={[
-              {
-                key: "status",
-                label: "Status Ikatan",
-                value: filterStatus,
-                onChange: setFilterStatus,
-                options: [
-                  { value: "ALL", label: "Semua Status Ikatan" },
-                  ...EMPLOYMENT_STATUSES.map((s) => ({ value: s, label: s })),
-                ],
-              },
               {
                 key: "active",
                 label: "Keaktifan",
@@ -439,21 +376,12 @@ export function DosenView() {
         isOpen={Boolean(selectedLecturer)}
         onClose={() => setSelectedId(null)}
         title={selectedLecturer?.full_name || ""}
-        subtitle={
-          selectedLecturer
-            ? `${selectedLecturer.nidn_nip} • ${selectedLecturer.homebase_prodi}`
-            : undefined
-        }
+        subtitle={selectedLecturer?.homebase_prodi}
         headerBadge={
           selectedLecturer ? (
-            <>
-              <span className="px-2 py-0.5 text-xs font-mono font-bold rounded bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-slate-100">
-                {selectedLecturer.nidn_nip}
-              </span>
-              <Badge tone={selectedLecturer.is_active ? "success" : "neutral"}>
-                {selectedLecturer.is_active ? "Aktif" : "Nonaktif"}
-              </Badge>
-            </>
+            <Badge tone={selectedLecturer.is_active ? "success" : "neutral"}>
+              {selectedLecturer.is_active ? "Aktif" : "Nonaktif"}
+            </Badge>
           ) : null
         }
         footer={
@@ -486,34 +414,15 @@ export function DosenView() {
           <div className="space-y-5">
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 text-xs">
               <div>
-                <dt className="text-slate-600 dark:text-slate-400">
-                  Ikatan & Jabatan Fungsional
-                </dt>
+                <dt className="text-slate-600 dark:text-slate-400">Homebase</dt>
                 <dd className="mt-0.5 font-semibold text-slate-900 dark:text-slate-100">
-                  {selectedLecturer.employment_status}
-                  {selectedLecturer.academic_rank !== "-"
-                    ? ` (${selectedLecturer.academic_rank})`
-                    : ""}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-slate-600 dark:text-slate-400">
-                  Ruang Kerja / Transit
-                </dt>
-                <dd className="mt-0.5 font-mono font-bold text-slate-900 dark:text-slate-100">
-                  {drawerRoom ? `${drawerRoom.code} (${drawerRoom.name})` : "-"}
+                  {selectedLecturer.homebase_prodi}
                 </dd>
               </div>
               <div>
                 <dt className="text-slate-600 dark:text-slate-400">Telepon</dt>
                 <dd className="mt-0.5 font-mono text-slate-900 dark:text-slate-100">
                   {selectedLecturer.phone || "-"}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-slate-600 dark:text-slate-400">Email</dt>
-                <dd className="mt-0.5 text-slate-900 dark:text-slate-100">
-                  {selectedLecturer.email || "-"}
                 </dd>
               </div>
               {selectedLecturer.notes ? (
@@ -528,29 +437,34 @@ export function DosenView() {
 
             <div className="space-y-2">
               <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-                Mata Kuliah Diampu ({drawerCourses.length})
+                Jadwal Mengajar{jadwal ? ` ${formatPeriodLabel(jadwal.activePeriod)}` : ""} ({drawerSessions.length})
               </h3>
-              {drawerCourses.length === 0 ? (
+              {drawerSessions.length === 0 ? (
                 <p className="p-3 text-xs text-slate-600 dark:text-slate-400 rounded border border-dashed border-slate-300 dark:border-slate-700 text-center">
-                  Belum ada mata kuliah yang ditautkan ke dosen ini.
+                  Belum ada sesi kuliah untuk dosen ini pada periode aktif.
                 </p>
               ) : (
                 <ul className="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-md">
-                  {drawerCourses.map((c) => (
-                    <li key={c.id} className="p-3 text-xs space-y-0.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono font-bold text-[#1E3A5F] dark:text-sky-400">
-                          {c.code}
-                        </span>
-                        <span className="text-[11px] text-slate-600 dark:text-slate-400">
-                          Smt {c.semester} • {c.sks_theory + c.sks_practice} SKS
-                        </span>
-                      </div>
-                      <p className="font-semibold text-slate-900 dark:text-slate-100">
-                        {c.name}
-                      </p>
-                    </li>
-                  ))}
+                  {drawerSessions.map((s) => {
+                    const course = courses.find((c) => c.id === s.course_id);
+                    const cls = academicClasses.find((c) => c.id === s.class_id);
+                    const room = rooms.find((r) => r.id === s.room_id);
+                    return (
+                      <li key={s.id} className="p-3 text-xs space-y-0.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-900 dark:text-slate-100">
+                            {DAY_LABELS[s.day_of_week]} {formatTimeRange(s.start_time, s.end_time)}
+                          </span>
+                          <span className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                            {cls?.class_code ?? "-"} • {room?.code ?? "-"}
+                          </span>
+                        </div>
+                        <p className="text-slate-800 dark:text-slate-200">
+                          {course?.name ?? "-"}
+                        </p>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>
@@ -569,10 +483,10 @@ export function DosenView() {
         onClose={() => setModalOpen(false)}
         title={
           editingItem
-            ? `Edit Dosen ${editingItem.nidn_nip}`
+            ? `Edit Dosen ${editingItem.full_name}`
             : "Tambah Data Dosen Baru"
         }
-        description="Lengkapi identitas akademik dan kontak dosen untuk kebutuhan administrasi kampus."
+        description="Nama lengkap bergelar dipakai sebagai kunci pencocokan saat impor jadwal kuliah."
         maxWidthClass="max-w-2xl"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -585,14 +499,15 @@ export function DosenView() {
             </div>
           ) : null}
 
+          <Input
+            label="Nama Lengkap & Gelar *"
+            placeholder="Contoh: ABDUL BASITH, M.Pd"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            required
+          />
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Input
-              label="NIDN / NIP / Kode Dosen *"
-              placeholder="Contoh: 0418058201"
-              value={nidnNip}
-              onChange={(e) => setNidnNip(e.target.value)}
-              required
-            />
             {academicUnitOptions.length > 0 ? (
               <Select
                 label="Program Studi / Unit Homebase *"
@@ -631,33 +546,6 @@ export function DosenView() {
                 required
               />
             )}
-          </div>
-
-          <Input
-            label="Nama Lengkap & Gelar *"
-            placeholder="Contoh: Dr. Eng. Lukman Hakim, M.T."
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            required
-          />
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <Select
-              label="Status Ikatan *"
-              value={employmentStatus}
-              onChange={(e) =>
-                setEmploymentStatus(e.target.value as LecturerEmploymentStatus)
-              }
-              options={EMPLOYMENT_STATUSES.map((s) => ({ value: s, label: s }))}
-            />
-            <Select
-              label="Jabatan Fungsional"
-              value={academicRank}
-              onChange={(e) =>
-                setAcademicRank(e.target.value as LecturerAcademicRank)
-              }
-              options={ACADEMIC_RANKS.map((r) => ({ value: r, label: r }))}
-            />
             <Select
               label="Status Keaktifan *"
               value={isActive}
@@ -669,33 +557,11 @@ export function DosenView() {
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Input
-              label="Nomor Telepon / WhatsApp"
-              placeholder="Contoh: 0813-2211-9001"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-            />
-            <Input
-              label="Email Kampus"
-              type="email"
-              placeholder="Contoh: dosen@kampus.ac.id"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </div>
-
-          <Select
-            label="Ruang Kerja / Ruang Dosen (Opsional)"
-            value={officeRoomId}
-            onChange={(e) => setOfficeRoomId(e.target.value)}
-            options={[
-              { value: "", label: "Belum ditautkan ke ruangan" },
-              ...rooms.map((r) => ({
-                value: r.id,
-                label: `${r.code} - ${r.name}`,
-              })),
-            ]}
+          <Input
+            label="Nomor Telepon / WhatsApp"
+            placeholder="Contoh: 0813-2211-9001"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
           />
 
           <Input
@@ -729,22 +595,19 @@ export function DosenView() {
           }
         }}
         title="Konfirmasi Hapus Data Dosen"
-        targetBadge={deletingItem?.nidn_nip}
+        targetBadge={deletingItem?.homebase_prodi}
         targetName={deletingItem?.full_name || ""}
         errorMessage={deleteError}
         isSubmitting={deleting}
         impactNotes={
           deletingItem
             ? (() => {
-                const linkedCourses = courses.filter(
-                  (c) => c.lecturer_id === deletingItem.id
-                ).length;
-                if (linkedCourses > 0) {
-                  return [
-                    `Dosen ini terhubung pada ${linkedCourses} mata kuliah; tautan pengampu di Makul terkait akan dikosongkan otomatis.`,
-                  ];
-                }
-                return ["Tidak ada mata kuliah yang terikat pada dosen ini."];
+                const sessions = teachingByLecturer.get(deletingItem.id)?.sessions ?? 0;
+                return sessions > 0
+                  ? [
+                      `Dosen ini masih mengampu ${sessions} sesi di Jadwal Kuliah periode aktif; penghapusan akan ditolak sampai sesinya diubah.`,
+                    ]
+                  : ["Tidak ada sesi Jadwal Kuliah periode aktif yang diampu dosen ini."];
               })()
             : []
         }

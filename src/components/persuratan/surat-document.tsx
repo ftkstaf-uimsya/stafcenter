@@ -48,6 +48,55 @@ function Kop({ data }: { data: PersuratanData }) {
   );
 }
 
+type BodyBlock = { kind: "text"; text: string } | { kind: "fields"; rows: [string, string][] };
+
+// Baris "Label<TAB>: isi" atau "Label<2+ spasi>: isi" dirender sebagai tabel agar titik dua sejajar seperti surat Word.
+const FIELD_LINE = /^(\S[^\t:]*?)(?:\t+| {2,}):[ \t]?(.*)$/;
+
+function toBodyBlocks(text: string): BodyBlock[] {
+  const blocks: BodyBlock[] = [];
+  for (const line of text.split("\n")) {
+    const match = FIELD_LINE.exec(line);
+    const last = blocks[blocks.length - 1];
+    if (match) {
+      const row: [string, string] = [match[1].trim(), match[2]];
+      if (last?.kind === "fields") last.rows.push(row);
+      else blocks.push({ kind: "fields", rows: [row] });
+    } else if (last?.kind === "text") {
+      last.text += `\n${line}`;
+    } else {
+      blocks.push({ kind: "text", text: line });
+    }
+  }
+  return blocks;
+}
+
+function SuratBody({ text }: { text: string }) {
+  return (
+    <div>
+      {toBodyBlocks(text).map((block, index) =>
+        block.kind === "text" ? (
+          <div key={index} className="whitespace-pre-wrap text-justify">
+            {block.text}
+          </div>
+        ) : (
+          <table key={index} className="my-1 ml-[10mm]">
+            <tbody>
+              {block.rows.map(([label, value], rowIndex) => (
+                <tr key={rowIndex}>
+                  <td className="pr-2 align-top whitespace-nowrap">{label}</td>
+                  <td className="pr-2 align-top">:</td>
+                  <td className="align-top">{value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )
+      )}
+    </div>
+  );
+}
+
 interface SuratDocumentProps {
   surat: SuratDokumen;
   data: PersuratanData;
@@ -117,9 +166,9 @@ export function SuratDocument({ surat, data }: SuratDocumentProps) {
                 </table>
               </>
             ) : null}
-            <div className="whitespace-pre-wrap text-justify">{pageText}</div>
+            <SuratBody text={pageText} />
             {isLast ? (
-              <div className="mt-6 ml-auto w-[75mm]">
+              <div className="mt-6 ml-auto w-[85mm]">
                 <p>
                   {settings.tempat_surat ? `${settings.tempat_surat}, ` : ""}
                   {formatTanggalIndonesia(surat.tanggal_surat)}

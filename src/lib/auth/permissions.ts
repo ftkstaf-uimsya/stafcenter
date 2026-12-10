@@ -10,6 +10,7 @@ export type SarprasPageGroup =
   | "sapras"
   | "tugas_akhir"
   | "tata_usaha"
+  | "akademik"
   | "data_master";
 
 export interface SarprasPageMeta {
@@ -111,6 +112,13 @@ export const SARPRAS_PAGES: SarprasPageMeta[] = [
     label: "Persuratan: Template & Penomoran",
     shortLabel: "Template Surat",
     group: "tata_usaha",
+  },
+  {
+    key: "jadwal-kuliah",
+    href: "/akademik/jadwal-kuliah",
+    label: "Akademik: Jadwal Kuliah",
+    shortLabel: "Jadwal Kuliah",
+    group: "akademik",
   },
   {
     key: "ruangan",

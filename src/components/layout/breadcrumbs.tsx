@@ -74,6 +74,10 @@ const ROUTE_META: Record<
     subgroup: "Persuratan",
     label: "Template & Penomoran",
   },
+  "/akademik/jadwal-kuliah": {
+    group: "Akademik",
+    label: "Jadwal Kuliah",
+  },
   "/sarpras/ruangan": {
     group: "Data Master",
     label: "Gedung & Ruangan",

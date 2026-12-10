@@ -186,16 +186,15 @@ export function CommandSearch() {
       for (const l of lecturers) {
         if (
           !qLower ||
-          l.nidn_nip.toLowerCase().includes(qLower) ||
           l.full_name.toLowerCase().includes(qLower) ||
           l.homebase_prodi.toLowerCase().includes(qLower)
         ) {
           hits.push({
             id: `dsn-${l.id}`,
             category: "Dosen",
-            code: l.nidn_nip,
+            code: "DOSEN",
             title: l.full_name,
-            meta: `${l.homebase_prodi} • ${l.employment_status}`,
+            meta: l.homebase_prodi,
             href: `/sarpras/dosen?inspect=${l.id}`,
             icon: (
               <GraduationCap className="w-4 h-4 text-[#1E3A5F] dark:text-sky-400" />
@@ -209,16 +208,15 @@ export function CommandSearch() {
       for (const c of courses) {
         if (
           !qLower ||
-          c.code.toLowerCase().includes(qLower) ||
           c.name.toLowerCase().includes(qLower) ||
           c.prodi.toLowerCase().includes(qLower)
         ) {
           hits.push({
             id: `mk-${c.id}`,
             category: "Makul",
-            code: c.code,
+            code: "MAKUL",
             title: c.name,
-            meta: `${c.prodi} • Smt ${c.semester} (${c.sks_theory + c.sks_practice} SKS)`,
+            meta: `${c.prodi} • Smt ${c.semester} (${c.sks} SKS)`,
             href: `/sarpras/makul?inspect=${c.id}`,
             icon: <BookOpen className="w-4 h-4 text-[#1E3A5F] dark:text-sky-400" />,
           });

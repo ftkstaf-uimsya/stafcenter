@@ -639,7 +639,7 @@ export function QuickLoanForm({
             placeholder="Contoh: Manajemen Mutu"
             options={courses.map((c) => ({
               value: c.name,
-              label: `${c.code} - ${c.name} (${c.prodi})`,
+              label: `${c.name} (${c.prodi}, Smt ${c.semester})`,
             }))}
           />
         </div>

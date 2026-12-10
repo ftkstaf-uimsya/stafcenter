@@ -63,7 +63,8 @@ export type SarprasPageKey =
   | "referensi"
   | "persuratan-keluar"
   | "persuratan-ttd"
-  | "persuratan-template";
+  | "persuratan-template"
+  | "jadwal-kuliah";
 
 export interface StaffAccount {
   id: string;
@@ -258,57 +259,25 @@ export interface ConsumableUnitMaster {
   created_at: string;
 }
 
-export type LecturerEmploymentStatus =
-  | "Dosen Tetap"
-  | "Dosen Tidak Tetap"
-  | "Dosen Tamu";
-
-export type LecturerAcademicRank =
-  | "-"
-  | "Tenaga Pengajar"
-  | "Asisten Ahli"
-  | "Lektor"
-  | "Lektor Kepala"
-  | "Guru Besar";
-
 export interface Lecturer {
   id: string;
-  nidn_nip: string;
   full_name: string;
   homebase_prodi: string;
   unit_id?: string | null;
-  employment_status: LecturerEmploymentStatus;
-  academic_rank: LecturerAcademicRank;
-  email: string;
-  phone: string;
-  office_room_id: string | null;
+  phone: string | null;
   is_active: boolean;
   notes?: string;
   created_at: string;
 }
 
-export type CourseType =
-  | "Wajib Prodi"
-  | "Wajib Universitas"
-  | "Pilihan"
-  | "Praktikum"
-  | "Tugas Akhir";
-
 export interface Course {
   id: string;
-  code: string;
   name: string;
   prodi: string;
   unit_id?: string | null;
   semester: number;
-  curriculum_year: number;
-  sks_theory: number;
-  sks_practice: number;
-  course_type: CourseType;
-  lecturer_id: string | null;
-  preferred_room_id: string | null;
+  sks: number;
   is_active: boolean;
-  description?: string;
   created_at: string;
 }
 

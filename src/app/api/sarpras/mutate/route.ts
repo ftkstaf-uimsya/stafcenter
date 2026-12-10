@@ -280,34 +280,14 @@ const TABLE_ALLOWED_COLUMNS: Record<string, readonly string[]> = {
   ],
   lecturers: [
     "id",
-    "nidn_nip",
     "full_name",
     "homebase_prodi",
     "unit_id",
-    "employment_status",
-    "academic_rank",
-    "email",
     "phone",
-    "office_room_id",
     "is_active",
     "notes",
   ],
-  courses: [
-    "id",
-    "code",
-    "name",
-    "prodi",
-    "unit_id",
-    "semester",
-    "curriculum_year",
-    "sks_theory",
-    "sks_practice",
-    "course_type",
-    "lecturer_id",
-    "preferred_room_id",
-    "is_active",
-    "description",
-  ],
+  courses: ["id", "name", "prodi", "unit_id", "semester", "sks", "is_active"],
   campus_officials: [
     "id",
     "official_code",
@@ -528,6 +508,9 @@ function formatSafeDbError(message: string): string {
   }
   if (lower.includes("23505") || lower.includes("duplicate key")) {
     return "Data sudah terdaftar (kode atau pengenal duplikat).";
+  }
+  if (lower.includes("course_schedules")) {
+    return "Data ini masih dipakai di Jadwal Kuliah. Ubah atau hapus sesi jadwalnya terlebih dahulu.";
   }
   if (lower.includes("23503") || lower.includes("foreign key constraint")) {
     return "Referensi data terkait tidak valid atau masih digunakan oleh transaksi lain.";

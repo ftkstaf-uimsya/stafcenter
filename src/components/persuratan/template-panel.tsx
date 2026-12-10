@@ -184,7 +184,7 @@ export function TemplatePanel({ data, busy, mutate }: PanelProps) {
             onChange={(e) => setIsi(e.target.value)}
             rows={14}
             mono
-            hint={`Ditulis mulai dari "Kepada Yth." sampai salam penutup. Kop, nomor, dan blok tanda tangan dibuat otomatis. Pisahkan halaman dengan baris ${PAGE_BREAK_MARKER}. {{TANGGAL_SURAT}} terisi otomatis.`}
+            hint={`Ditulis mulai dari "Kepada Yth." sampai salam penutup. Kop, nomor, dan blok tanda tangan dibuat otomatis. Baris data seperti "Nama  : {{NAMA}}" (dua spasi sebelum titik dua) dibuat rata otomatis. Pisahkan halaman dengan baris ${PAGE_BREAK_MARKER}. {{TANGGAL_SURAT}} terisi otomatis.`}
           />
           <p className="text-xs text-slate-700 dark:text-slate-300">
             Variabel terdeteksi:{" "}

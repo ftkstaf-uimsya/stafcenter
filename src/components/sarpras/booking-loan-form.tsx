@@ -348,7 +348,7 @@ export function BookingLoanForm({
                 .filter((l) => l.is_active)
                 .map((l) => ({
                   value: l.id,
-                  label: `${l.nidn_nip} - ${l.full_name} (${l.homebase_prodi})`,
+                  label: `${l.full_name} (${l.homebase_prodi})`,
                 })),
             ]}
           />

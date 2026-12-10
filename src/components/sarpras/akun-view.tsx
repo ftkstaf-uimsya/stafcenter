@@ -726,6 +726,10 @@ export function AkunView() {
                         title: "Menu TATA USAHA (3 Halaman)",
                       },
                       {
+                        group: "akademik",
+                        title: "Menu AKADEMIK (1 Halaman)",
+                      },
+                      {
                         group: "data_master",
                         title: "Menu DATA MASTER (8 Halaman)",
                       },

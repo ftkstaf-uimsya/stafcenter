@@ -1,6 +1,7 @@
 import {
   BookOpen,
   Boxes,
+  CalendarDays,
   Building2,
   Cable,
   CalendarClock,
@@ -309,6 +310,15 @@ export function buildNavGroups({
         ]
       : [];
 
+  const akademikEntries: NavEntry[] = [
+    ...link("jadwal-kuliah", {
+      href: "/akademik/jadwal-kuliah",
+      label: "Jadwal Kuliah",
+      shortLabel: "Jadwal",
+      icon: CalendarDays,
+    }),
+  ];
+
   const dataMasterEntries: NavEntry[] = [
     ...link("ruangan", {
       href: "/sarpras/ruangan",
@@ -393,6 +403,12 @@ export function buildNavGroups({
       label: "Operasional Sarpras",
       icon: Building2,
       entries: sarprasEntries,
+    },
+    {
+      key: "akademik",
+      label: "Akademik",
+      icon: CalendarDays,
+      entries: akademikEntries,
     },
     {
       key: "tugas-akhir",

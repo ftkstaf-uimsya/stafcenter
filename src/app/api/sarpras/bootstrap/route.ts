@@ -70,7 +70,7 @@ export async function GET() {
       .select("*")
       .order("created_at", { ascending: false }),
     supabase.from("lecturers").select("*").order("full_name"),
-    supabase.from("courses").select("*").order("code"),
+    supabase.from("courses").select("*").order("name"),
     supabase.from("campus_officials").select("*").order("official_code"),
     supabase.from("campus_units").select("*").order("code"),
     supabase.from("maintenance_vendors").select("*").order("vendor_code"),
