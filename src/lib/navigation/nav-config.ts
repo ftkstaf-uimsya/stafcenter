@@ -11,14 +11,19 @@ import {
   HardHat,
   Landmark,
   LayoutDashboard,
+  LayoutTemplate,
   type LucideIcon,
+  Mail,
   Monitor,
   Newspaper,
   Package,
   Presentation,
+  QrCode,
   School,
   ScrollText,
+  Send,
   ShieldCheck,
+  Signature,
   Tags,
   UserCog,
   Users,
@@ -261,6 +266,49 @@ export function buildNavGroups({
     ),
   ];
 
+  const persuratanChildren: NavLinkItem[] = [
+    ...link("persuratan-keluar", {
+      href: "/tata-usaha/persuratan/surat-keluar",
+      label: "Surat Keluar",
+      shortLabel: "Surat Keluar",
+      icon: Send,
+    }),
+    ...link("persuratan-ttd", {
+      href: "/tata-usaha/persuratan/persetujuan",
+      label: "Persetujuan TTE",
+      shortLabel: "Persetujuan",
+      icon: Signature,
+    }),
+    ...link("persuratan-template", {
+      href: "/tata-usaha/persuratan/template",
+      label: "Template & Penomoran",
+      shortLabel: "Template Surat",
+      icon: LayoutTemplate,
+    }),
+  ];
+
+  const tataUsahaEntries: NavEntry[] =
+    persuratanChildren.length > 0
+      ? [
+          {
+            key: "persuratan",
+            label: "Persuratan",
+            icon: Mail,
+            activePrefix: "/tata-usaha/persuratan",
+            children: [
+              {
+                href: "/tata-usaha/persuratan",
+                label: "Pusat Kendali & Scan QR",
+                shortLabel: "Pusat Surat",
+                icon: QrCode,
+                exactMatch: true,
+              },
+              ...persuratanChildren,
+            ],
+          },
+        ]
+      : [];
+
   const dataMasterEntries: NavEntry[] = [
     ...link("ruangan", {
       href: "/sarpras/ruangan",
@@ -351,6 +399,12 @@ export function buildNavGroups({
       label: "Tugas Akhir",
       icon: GraduationCap,
       entries: tugasAkhirEntries,
+    },
+    {
+      key: "tata-usaha",
+      label: "Tata Usaha",
+      icon: Mail,
+      entries: tataUsahaEntries,
     },
     {
       key: "data-master",

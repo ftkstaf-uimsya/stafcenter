@@ -1,9 +1,15 @@
 import { test, expect, type Page } from "@playwright/test";
 
 async function loginAsMasterAdmin(page: Page) {
+  const username = process.env.E2E_USERNAME;
+  const password = process.env.E2E_PASSWORD;
+  test.skip(
+    !username || !password,
+    "Set E2E_USERNAME dan E2E_PASSWORD (akun Master Admin) sebelum menjalankan tes."
+  );
   await page.goto("/login");
-  await page.getByLabel("Username *").fill("staf");
-  await page.getByLabel("Kata Sandi *").fill("st@feftek@");
+  await page.getByLabel("Username *").fill(username ?? "");
+  await page.getByLabel("Kata Sandi *").fill(password ?? "");
   await page.getByRole("button", { name: /Masuk ke StafCenter|Masuk/i }).click();
   await page.waitForURL(/\/(sarpras|tugas-akhir)/, { timeout: 20_000 });
 }

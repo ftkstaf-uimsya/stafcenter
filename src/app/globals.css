@@ -49,6 +49,33 @@
   }
 }
 
+/* Cetak surat Persuratan: hanya area surat yang tercetak, satu lembar A4 per halaman surat. */
+@media print {
+  body.printing-surat > *:not(.surat-print-area) {
+    display: none !important;
+  }
+
+  body.printing-surat .surat-print-area {
+    display: block !important;
+  }
+
+  body.printing-surat .surat-page {
+    page: surat;
+    margin: 0 !important;
+    border: 0 !important;
+    break-after: page;
+  }
+
+  body.printing-surat .surat-page:last-child {
+    break-after: auto;
+  }
+}
+
+@page surat {
+  size: A4 portrait;
+  margin: 0;
+}
+
 /* Utilitas Meja Kerja Pixel (terisolasi dari tabel operasional) */
 .pixel-crisp {
   image-rendering: pixelated;

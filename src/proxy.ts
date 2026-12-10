@@ -72,7 +72,9 @@ export function proxy(request: NextRequest) {
   }
 
   if (
-    (pathname.startsWith("/sarpras") || pathname.startsWith("/tugas-akhir")) &&
+    (pathname.startsWith("/sarpras") ||
+      pathname.startsWith("/tugas-akhir") ||
+      pathname.startsWith("/tata-usaha")) &&
     isLiveSupabaseConfigured()
   ) {
     const rawCookie = request.cookies.get(SESSION_COOKIE_NAME)?.value;
@@ -86,5 +88,10 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/api/:path*", "/sarpras/:path*", "/tugas-akhir/:path*"],
+  matcher: [
+    "/api/:path*",
+    "/sarpras/:path*",
+    "/tugas-akhir/:path*",
+    "/tata-usaha/:path*",
+  ],
 };

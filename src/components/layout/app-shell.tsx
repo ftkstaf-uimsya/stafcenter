@@ -33,7 +33,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const isAuthPage = pathname === "/login" || pathname?.startsWith("/login/");
   const isPublicScanPage =
-    pathname === "/scan" || pathname?.startsWith("/scan/");
+    pathname === "/scan" ||
+    pathname?.startsWith("/scan/") ||
+    pathname?.startsWith("/verifikasi-surat/");
   const isMejaKerjaPage =
     pathname === "/sarpras/meja-kerja" ||
     pathname?.startsWith("/sarpras/meja-kerja/");

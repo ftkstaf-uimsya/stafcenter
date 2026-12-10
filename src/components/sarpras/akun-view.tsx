@@ -19,6 +19,7 @@ import {
   normalizeAllowedPages,
   PERMISSION_PRESETS,
   SARPRAS_PAGES,
+  type SarprasPageGroup,
 } from "@/lib/auth/permissions";
 import { SarprasPageKey, StaffAccount, StaffRole } from "@/types/sarpras";
 import { Button } from "@/components/ui/button";
@@ -189,9 +190,7 @@ export function AkunView() {
     );
   };
 
-  const toggleGroupPermissions = (
-    group: "sapras" | "tugas_akhir" | "data_master"
-  ) => {
+  const toggleGroupPermissions = (group: SarprasPageGroup) => {
     const groupKeys = SARPRAS_PAGES.filter((p) => p.group === group).map(
       (p) => p.key
     );
@@ -714,13 +713,17 @@ export function AkunView() {
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
                   {(
                     [
                       { group: "sapras", title: "Menu SAPRAS (6 Halaman)" },
                       {
                         group: "tugas_akhir",
                         title: "Menu TUGAS AKHIR (4 Halaman)",
+                      },
+                      {
+                        group: "tata_usaha",
+                        title: "Menu TATA USAHA (3 Halaman)",
                       },
                       {
                         group: "data_master",

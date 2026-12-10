@@ -54,6 +54,26 @@ const ROUTE_META: Record<
     subgroup: "Artikel Jurnal",
     label: "Sidang",
   },
+  "/tata-usaha/persuratan": {
+    group: "Tata Usaha",
+    subgroup: "Persuratan",
+    label: "Pusat Kendali & Scan QR",
+  },
+  "/tata-usaha/persuratan/surat-keluar": {
+    group: "Tata Usaha",
+    subgroup: "Persuratan",
+    label: "Surat Keluar",
+  },
+  "/tata-usaha/persuratan/persetujuan": {
+    group: "Tata Usaha",
+    subgroup: "Persuratan",
+    label: "Persetujuan TTE",
+  },
+  "/tata-usaha/persuratan/template": {
+    group: "Tata Usaha",
+    subgroup: "Persuratan",
+    label: "Template & Penomoran",
+  },
   "/sarpras/ruangan": {
     group: "Data Master",
     label: "Gedung & Ruangan",

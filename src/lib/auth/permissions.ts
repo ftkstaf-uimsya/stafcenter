@@ -6,12 +6,18 @@ import {
   ThesisTrack,
 } from "@/types/sarpras";
 
+export type SarprasPageGroup =
+  | "sapras"
+  | "tugas_akhir"
+  | "tata_usaha"
+  | "data_master";
+
 export interface SarprasPageMeta {
   key: SarprasPageKey;
   href: string;
   label: string;
   shortLabel: string;
-  group: "sapras" | "tugas_akhir" | "data_master";
+  group: SarprasPageGroup;
 }
 
 export const SARPRAS_PAGES: SarprasPageMeta[] = [
@@ -86,6 +92,27 @@ export const SARPRAS_PAGES: SarprasPageMeta[] = [
     group: "tugas_akhir",
   },
   {
+    key: "persuratan-keluar",
+    href: "/tata-usaha/persuratan/surat-keluar",
+    label: "Persuratan: Surat Keluar",
+    shortLabel: "Surat Keluar",
+    group: "tata_usaha",
+  },
+  {
+    key: "persuratan-ttd",
+    href: "/tata-usaha/persuratan/persetujuan",
+    label: "Persuratan: Persetujuan TTE",
+    shortLabel: "Persetujuan TTE",
+    group: "tata_usaha",
+  },
+  {
+    key: "persuratan-template",
+    href: "/tata-usaha/persuratan/template",
+    label: "Persuratan: Template & Penomoran",
+    shortLabel: "Template Surat",
+    group: "tata_usaha",
+  },
+  {
     key: "ruangan",
     href: "/sarpras/ruangan",
     label: "Gedung & Ruangan",
@@ -155,6 +182,10 @@ export const TUGAS_AKHIR_PAGE_KEYS: SarprasPageKey[] = SARPRAS_PAGES.filter(
   (p) => p.group === "tugas_akhir"
 ).map((p) => p.key);
 
+export const TATA_USAHA_PAGE_KEYS: SarprasPageKey[] = SARPRAS_PAGES.filter(
+  (p) => p.group === "tata_usaha"
+).map((p) => p.key);
+
 export const DATA_MASTER_PAGE_KEYS: SarprasPageKey[] = SARPRAS_PAGES.filter(
   (p) => p.group === "data_master"
 ).map((p) => p.key);
@@ -209,6 +240,16 @@ export const PERMISSION_PRESETS: Array<{
     id: "staf_tugas_akhir",
     label: "Staf Tugas Akhir (4)",
     pages: [...TUGAS_AKHIR_PAGE_KEYS],
+  },
+  {
+    id: "staf_tata_usaha",
+    label: "Staf Tata Usaha (2)",
+    pages: ["persuratan-keluar", "persuratan-template"],
+  },
+  {
+    id: "pimpinan_tte",
+    label: "Pimpinan / Penandatangan TTE (1)",
+    pages: ["persuratan-ttd"],
   },
   {
     id: "all_pages",

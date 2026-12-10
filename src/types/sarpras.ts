@@ -60,7 +60,10 @@ export type SarprasPageKey =
   | "pengurus"
   | "unit"
   | "vendor"
-  | "referensi";
+  | "referensi"
+  | "persuratan-keluar"
+  | "persuratan-ttd"
+  | "persuratan-template";
 
 export interface StaffAccount {
   id: string;
