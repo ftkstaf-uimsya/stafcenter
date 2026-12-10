@@ -71,6 +71,8 @@ import {
   useTodayWibIso,
 } from "@/lib/sarpras/sirkulasi-utils";
 import { matchesFlexibleQuery } from "@/lib/search-normalize";
+import { PageHeader } from "@/components/ui/page-header";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 
 const OFFICE_KIT_CATEGORIES: OfficeKitCategory[] = [
   "Kabel HDMI",
@@ -1623,35 +1625,27 @@ export function SirkulasiInventView() {
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-slate-300 dark:border-slate-800">
-        <div>
-          <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#1E3A5F] dark:text-sky-400">
-            SUB-MODUL 02 • LOKET PERALATAN KANTOR STAF
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">
-            Sirkulasi Invent (Kabel HDMI, Stop Kontak & Remote TV)
-          </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
-            Pencatatan cepat peminjaman dan pengembalian peralatan perkuliahan
-            di kantor staf oleh perwakilan mahasiswa dan DPM kelas.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <Button type="button" variant="outline" onClick={openAddKitModal}>
-            <Plus className="w-4 h-4" aria-hidden="true" />
-            <span>Tambah Barang Kantor Staf</span>
-          </Button>
-          <Button
-            type="button"
-            variant="primary"
-            onClick={() => openCheckoutModal()}
-          >
-            <Cable className="w-4 h-4" aria-hidden="true" />
-            <span>Pinjamkan Alat ke Kelas</span>
-          </Button>
-        </div>
-      </section>
+      <PageHeader
+        icon={Cable}
+        title="Sirkulasi Invent (Kabel HDMI, Stop Kontak & Remote TV)"
+        description="Pencatatan cepat peminjaman dan pengembalian peralatan perkuliahan di kantor staf oleh perwakilan mahasiswa dan DPM kelas."
+        actions={
+          <>
+            <Button type="button" variant="outline" onClick={openAddKitModal}>
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              <span>Tambah Barang Kantor Staf</span>
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              onClick={() => openCheckoutModal()}
+            >
+              <Cable className="w-4 h-4" aria-hidden="true" />
+              <span>Pinjamkan Alat ke Kelas</span>
+            </Button>
+          </>
+        }
+      />
 
       {/* Ringkasan Loker Kantor Staf (Hierarki R-14) */}
       <section aria-label="Status Ketersediaan Alat Kantor Staf">
@@ -1683,7 +1677,7 @@ export function SirkulasiInventView() {
             </div>
           </div>
 
-          <div className="lg:col-span-3 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+          <div className="lg:col-span-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
             <p className="text-xs font-mono font-semibold text-slate-600 dark:text-slate-400">
               KABEL HDMI
             </p>
@@ -1697,7 +1691,7 @@ export function SirkulasiInventView() {
             </div>
           </div>
 
-          <div className="lg:col-span-3 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+          <div className="lg:col-span-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
             <p className="text-xs font-mono font-semibold text-slate-600 dark:text-slate-400">
               STOP KONTAK
             </p>
@@ -1711,7 +1705,7 @@ export function SirkulasiInventView() {
             </div>
           </div>
 
-          <div className="lg:col-span-2 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+          <div className="lg:col-span-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
             <p className="text-xs font-mono font-semibold text-slate-600 dark:text-slate-400">
               REMOTE TV
             </p>
@@ -1728,89 +1722,39 @@ export function SirkulasiInventView() {
       </section>
 
       {/* Tab Navigasi Meja Sirkulasi vs Katalog Barang */}
-      <div
-        role="tablist"
-        aria-label="Sub-bagian Sirkulasi Invent"
-        className="flex flex-wrap gap-2 border-b border-slate-300 dark:border-slate-800 pb-3"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "loans"}
-          onClick={() => setActiveTab("loans")}
-          className={`min-h-[44px] px-4 py-2 rounded-md text-xs font-bold inline-flex items-center gap-2 border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] dark:focus-visible:ring-sky-400 ${
-            activeTab === "loans"
-              ? "bg-[#1E3A5F] text-white border-[#1E3A5F] dark:bg-sky-500 dark:text-slate-950 dark:border-sky-500"
-              : "bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
-          }`}
-        >
-          <span>Meja Sirkulasi Pinjam Kelas</span>
-          <span
-            className={`px-1.5 py-0.5 text-[11px] font-mono rounded ${
-              activeTab === "loans"
-                ? "bg-white/20 text-white dark:bg-slate-950/20 dark:text-slate-950"
-                : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
-            }`}
-          >
-            {dailyDeskLoans.length}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "items"}
-          onClick={() => setActiveTab("items")}
-          className={`min-h-[44px] px-4 py-2 rounded-md text-xs font-bold inline-flex items-center gap-2 border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] dark:focus-visible:ring-sky-400 ${
-            activeTab === "items"
-              ? "bg-[#1E3A5F] text-white border-[#1E3A5F] dark:bg-sky-500 dark:text-slate-950 dark:border-sky-500"
-              : "bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
-          }`}
-        >
-          <span>Katalog Barang Kantor Staf</span>
-          <span
-            className={`px-1.5 py-0.5 text-[11px] font-mono rounded ${
-              activeTab === "items"
-                ? "bg-white/20 text-white dark:bg-slate-950/20 dark:text-slate-950"
-                : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
-            }`}
-          >
-            {officeKitItems.length}
-          </span>
-        </button>
-
-        {isMasterAdmin ? (
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "history"}
-            onClick={() => setActiveTab("history")}
-            className={`min-h-[44px] px-4 py-2 rounded-md text-xs font-bold inline-flex items-center gap-2 border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] dark:focus-visible:ring-sky-400 ${
-              activeTab === "history"
-                ? "bg-[#1E3A5F] text-white border-[#1E3A5F] dark:bg-sky-500 dark:text-slate-950 dark:border-sky-500"
-                : "bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
-            }`}
-          >
-            <BarChart3 className="w-4 h-4" aria-hidden="true" />
-            <span>Riwayat & Rekap</span>
-            <span
-              className={`px-1.5 py-0.5 text-[10px] font-mono font-bold uppercase rounded border ${
-                activeTab === "history"
-                  ? "bg-white/20 text-white border-white/30 dark:bg-slate-950/20 dark:text-slate-950 dark:border-slate-950/30"
-                  : "bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-300 border-amber-300 dark:border-amber-700"
-              }`}
-            >
-              Master Admin
-            </span>
-          </button>
-        ) : null}
-      </div>
+      <SegmentedTabs
+        ariaLabel="Sub-bagian Sirkulasi Invent"
+        activeId={activeTab}
+        onChange={setActiveTab}
+        tabs={[
+          {
+            id: "loans",
+            label: "Meja Sirkulasi Pinjam Kelas",
+            count: dailyDeskLoans.length,
+          },
+          {
+            id: "items",
+            label: "Katalog Barang Kantor Staf",
+            count: officeKitItems.length,
+          },
+          ...(isMasterAdmin
+            ? [
+                {
+                  id: "history" as const,
+                  label: "Riwayat & Rekap",
+                  icon: BarChart3,
+                  badge: "Master Admin",
+                },
+              ]
+            : []),
+        ]}
+      />
 
       {/* Toolbar Filter & Pencarian (Meja Sirkulasi & Katalog) */}
       {activeTab !== "history" ? (
         <section
           aria-label="Filter dan Pencarian Sirkulasi Invent"
-          className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900"
+          className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
         >
         <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[240px]">
           <input
@@ -2089,7 +2033,7 @@ export function SirkulasiInventView() {
           className="space-y-5"
         >
           {/* Header Sub-Switch Eksklusif Master Admin */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
             <div className="space-y-1">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700">
                 <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
@@ -2170,7 +2114,7 @@ export function SirkulasiInventView() {
           </div>
 
           {/* Filter Periode, Prodi, Status & Pencarian Riwayat */}
-          <div className="rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
               <div className="lg:col-span-3">
                 <Input
@@ -2322,7 +2266,7 @@ export function SirkulasiInventView() {
             <div className="space-y-5">
               {/* 4 KPI Cards Data Riil */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs font-mono font-semibold uppercase text-slate-600 dark:text-slate-400">
                       Total Peminjaman
@@ -2341,7 +2285,7 @@ export function SirkulasiInventView() {
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs font-mono font-semibold uppercase text-slate-600 dark:text-slate-400">
                       Kelas Paling Sering Pinjam
@@ -2361,7 +2305,7 @@ export function SirkulasiInventView() {
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs font-mono font-semibold uppercase text-slate-600 dark:text-slate-400">
                       Sapras Paling Sering Dipinjam
@@ -2383,7 +2327,7 @@ export function SirkulasiInventView() {
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs font-mono font-semibold uppercase text-slate-600 dark:text-slate-400">
                       Rasio Pengembalian
@@ -2406,7 +2350,7 @@ export function SirkulasiInventView() {
               {/* 2 Panel Peringkat Utama: Kelas vs Sapras */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                 {/* Panel Kiri: Peringkat Kelas Paling Sering Meminjam */}
-                <div className="lg:col-span-7 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden flex flex-col">
+                <div className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden flex flex-col">
                   <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
@@ -2517,7 +2461,7 @@ export function SirkulasiInventView() {
                 </div>
 
                 {/* Panel Kanan: Peringkat Sapras Paling Sering Dipinjam */}
-                <div className="lg:col-span-5 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden flex flex-col">
+                <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden flex flex-col">
                   <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
@@ -2691,7 +2635,7 @@ export function SirkulasiInventView() {
               </div>
 
               {/* Panel Bawah: Peringkat Ruang Perkuliahan Paling Sering Memakai Alat */}
-              <div className="rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
                 <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Building2

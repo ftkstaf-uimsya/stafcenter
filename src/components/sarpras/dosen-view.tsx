@@ -1,7 +1,12 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Edit3, Plus, Trash2 } from "lucide-react";
+import {
+  Edit3,
+  GraduationCap,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { useSarpras } from "@/lib/supabase/sarpras-context";
 import {
   Lecturer,
@@ -23,6 +28,7 @@ import {
 import { EntityDrawerSections } from "@/components/ui/entity-drawer-sections";
 import { ErrorStateView, LoadingStateView } from "@/components/ui/data-states";
 import { MasterAdminGuard } from "@/components/sarpras/master-admin-guard";
+import { PageHeader } from "@/components/ui/page-header";
 
 const EMPLOYMENT_STATUSES: LecturerEmploymentStatus[] = [
   "Dosen Tetap",
@@ -342,28 +348,23 @@ export function DosenView() {
 
   return (
     <div className="space-y-5">
-      <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-slate-300 dark:border-slate-800">
-        <div>
-          <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#1E3A5F] dark:text-sky-400">
-            DATA MASTER • DIREKTORI TENAGA PENDIDIK
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">
-            Data Master Dosen
-          </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Kelola daftar dosen homebase kampus untuk referensi pengampu mata kuliah dan peminjaman fasilitas.
-          </p>
-        </div>
-
-        <Button type="button" variant="primary" onClick={openAddModal}>
-          <Plus className="w-4 h-4" aria-hidden="true" />
-          <span>Tambah Dosen</span>
-        </Button>
-      </section>
+      <PageHeader
+        icon={GraduationCap}
+        title="Data Master Dosen"
+        description="Kelola daftar dosen homebase kampus untuk referensi pengampu mata kuliah dan peminjaman fasilitas."
+        actions={
+          <>
+            <Button type="button" variant="primary" onClick={openAddModal}>
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              <span>Tambah Dosen</span>
+            </Button>
+          </>
+        }
+      />
 
       <section
         aria-label="Filter dan Pencarian Dosen"
-        className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900"
+        className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
       >
         <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[240px]">
           <input

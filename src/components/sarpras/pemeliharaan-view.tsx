@@ -33,6 +33,7 @@ import {
   PriorityBadge,
 } from "@/components/sarpras/status-badges";
 import { MaintenanceReportModal } from "@/components/sarpras/maintenance-report-modal";
+import { PageHeader } from "@/components/ui/page-header";
 
 const PRIORITIES: MaintenancePriority[] = [
   "Rendah",
@@ -418,31 +419,24 @@ export function PemeliharaanView() {
 
   return (
     <div className="space-y-5">
-      <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-slate-300 dark:border-slate-800">
-        <div>
-          <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#1E3A5F] dark:text-sky-400">
-            SUB-MODUL 05 • TICKETING & PEMELIHARAAN FASILITAS
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">
-            Pemeliharaan & Laporan Kerusakan
-          </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Otomatisasi kondisi aset inventaris & alat kantor staf terhubung
-            langsung. Klik kartu tiket untuk dokumentasi dan progres teknisi,
-            atau seret kartu antar kolom status.
-          </p>
-        </div>
-
-        <Button type="button" variant="secondary" onClick={openReportModal}>
-          <Plus className="w-4 h-4" aria-hidden="true" />
-          <span>Buat Tiket Laporan Kerusakan</span>
-        </Button>
-      </section>
+      <PageHeader
+        icon={Wrench}
+        title="Pemeliharaan & Laporan Kerusakan"
+        description="Otomatisasi kondisi aset inventaris & alat kantor staf terhubung langsung. Klik kartu tiket untuk dokumentasi dan progres teknisi, atau seret kartu antar kolom status."
+        actions={
+          <>
+            <Button type="button" variant="secondary" onClick={openReportModal}>
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              <span>Buat Tiket Laporan Kerusakan</span>
+            </Button>
+          </>
+        }
+      />
 
       {/* Toolbar Ringkas */}
       <section
         aria-label="Toolbar Tiket Pemeliharaan"
-        className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900"
+        className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
       >
         <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[240px]">
           <input

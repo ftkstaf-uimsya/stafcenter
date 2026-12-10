@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Moon, Sun, X } from "lucide-react";
+import { Building2, Moon, Sun, X } from "lucide-react";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { LoadingStateView } from "@/components/ui/data-states";
@@ -11,6 +11,8 @@ import { CommandSearch } from "@/components/ui/command-search";
 import { MasterAdminGuard } from "@/components/sarpras/master-admin-guard";
 import { getPageKeyFromPathname, getPageMeta } from "@/lib/auth/permissions";
 import { useSarpras } from "@/lib/supabase/sarpras-context";
+
+const SIDEBAR_COLLAPSED_STORAGE_KEY = "stafcenter.sidebar.collapsed";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -59,6 +61,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       router.replace("/login");
     }
   }, [requiresAuth, authLoading, authUser, router]);
+
+  useEffect(() => {
+    setSidebarCollapsed(
+      localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY) === "true"
+    );
+  }, []);
+
+  const toggleSidebarCollapsed = () => {
+    setSidebarCollapsed((prev) => {
+      localStorage.setItem(SIDEBAR_COLLAPSED_STORAGE_KEY, String(!prev));
+      return !prev;
+    });
+  };
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -143,13 +158,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {isAuthPage ? (
         <div className="flex-1 flex flex-col min-w-0">
-          <header className="sticky top-0 z-30 border-b border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 sm:px-8 h-16 flex items-center justify-between shrink-0">
+          <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 sm:px-8 h-16 flex items-center justify-between shrink-0">
             <Link
               href="/login"
               className="flex items-center gap-2.5 rounded px-1 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] dark:focus-visible:ring-sky-400"
             >
-              <span className="px-2 py-1 text-xs font-mono font-bold tracking-wider bg-[#1E3A5F] text-amber-400 dark:bg-amber-400 dark:text-slate-950 rounded">
-                [LOGO]
+              <span className="w-10 h-10 shrink-0 inline-flex items-center justify-center rounded-full border border-slate-200 bg-campus-navySoft text-campus-navy dark:border-slate-700 dark:bg-slate-800 dark:text-sky-400">
+                <Building2 className="w-5 h-5" aria-hidden="true" />
               </span>
               <div>
                 <span className="block text-base font-bold tracking-tight text-slate-900 dark:text-white leading-none">
@@ -197,7 +212,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <>
           <Sidebar
             collapsed={sidebarCollapsed}
-            onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
+            onToggleCollapse={toggleSidebarCollapsed}
             mobileOpen={mobileMenuOpen}
             onCloseMobile={() => setMobileMenuOpen(false)}
           />

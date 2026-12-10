@@ -24,7 +24,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         <input
           id={inputId}
           ref={ref}
-          className={`w-full min-h-[44px] px-3.5 py-2 text-sm rounded-md bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border ${
+          className={`w-full min-h-[44px] px-3.5 py-2 text-sm rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border ${
             error
               ? "border-red-600 dark:border-red-500"
               : "border-slate-400 dark:border-slate-600"

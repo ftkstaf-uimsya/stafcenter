@@ -1,7 +1,12 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { Edit3, Plus, Trash2 } from "lucide-react";
+import {
+  Edit3,
+  Plus,
+  Tags,
+  Trash2,
+} from "lucide-react";
 import { useSarpras } from "@/lib/supabase/sarpras-context";
 import {
   AssetCategory,
@@ -19,6 +24,8 @@ import { ConfirmDeleteModal } from "@/components/ui/confirm-delete-modal";
 import { DataTable, DataTableColumn } from "@/components/ui/data-table";
 import { ErrorStateView, LoadingStateView } from "@/components/ui/data-states";
 import { MasterAdminGuard } from "@/components/sarpras/master-admin-guard";
+import { PageHeader } from "@/components/ui/page-header";
+import { SegmentedTabs, type SegmentedTab } from "@/components/ui/segmented-tabs";
 
 type ReferensiTab =
   | "asset_categories"
@@ -713,7 +720,7 @@ export function ReferensiView() {
     },
   ];
 
-  const tabs: Array<{ id: ReferensiTab; label: string; count: number }> = [
+  const tabs: SegmentedTab<ReferensiTab>[] = [
     {
       id: "asset_categories",
       label: "Kategori Aset",
@@ -747,66 +754,32 @@ export function ReferensiView() {
 
   return (
     <div className="space-y-5">
-      <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-slate-300 dark:border-slate-800">
-        <div>
-          <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#1E3A5F] dark:text-sky-400">
-            DATA MASTER • REFERENSI KLASIFIKASI & ANGGARAN
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">
-            Master Referensi & Klasifikasi
-          </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Kelola daftar standar kategori inventaris, sumber dana pengadaan,
-            kategori BHP/ATK, serta satuan barang habis pakai.
-          </p>
-        </div>
-
-        <Button type="button" variant="primary" onClick={openAddModal}>
-          <Plus className="w-4 h-4" aria-hidden="true" />
-          <span>{activeAddLabel}</span>
-        </Button>
-      </section>
+      <PageHeader
+        icon={Tags}
+        title="Master Referensi & Klasifikasi"
+        description="Kelola daftar standar kategori inventaris, sumber dana pengadaan, kategori BHP/ATK, serta satuan barang habis pakai."
+        actions={
+          <>
+            <Button type="button" variant="primary" onClick={openAddModal}>
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              <span>{activeAddLabel}</span>
+            </Button>
+          </>
+        }
+      />
 
       {/* Tab Navigasi Klasifikasi */}
-      <div
-        role="tablist"
-        aria-label="Kategori Data Master Referensi"
-        className="flex flex-wrap gap-2 border-b border-slate-300 dark:border-slate-800 pb-3"
-      >
-        {tabs.map((tab) => {
-          const isSelected = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              onClick={() => {
-                setActiveTab(tab.id);
-                setSearchQuery("");
-              }}
-              className={`min-h-[44px] px-4 py-2 rounded-md text-xs font-bold inline-flex items-center gap-2 border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] dark:focus-visible:ring-sky-400 ${
-                isSelected
-                  ? "bg-[#1E3A5F] text-white border-[#1E3A5F] dark:bg-sky-500 dark:text-slate-950 dark:border-sky-500"
-                  : "bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span
-                className={`px-1.5 py-0.5 text-[11px] font-mono rounded ${
-                  isSelected
-                    ? "bg-white/20 text-white dark:bg-slate-950/20 dark:text-slate-950"
-                    : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
-                }`}
-              >
-                {tab.count}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <SegmentedTabs
+        ariaLabel="Kategori Data Master Referensi"
+        tabs={tabs}
+        activeId={activeTab}
+        onChange={(id) => {
+          setActiveTab(id);
+          setSearchQuery("");
+        }}
+      />
 
-      <section className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900">
+      <section className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
         <input
           type="search"
           value={searchQuery}

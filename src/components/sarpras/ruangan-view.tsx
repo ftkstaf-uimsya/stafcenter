@@ -39,6 +39,7 @@ import {
 } from "@/components/sarpras/status-badges";
 import { MasterAdminGuard } from "@/components/sarpras/master-admin-guard";
 import { formatCurrencyIDR } from "@/lib/supabase/client";
+import { PageHeader } from "@/components/ui/page-header";
 
 const ROOM_CATEGORIES: RoomCategory[] = [
   "Ruang Kelas",
@@ -461,35 +462,27 @@ export function RuanganView() {
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-slate-300 dark:border-slate-800">
-        <div>
-          <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#1E3A5F] dark:text-sky-400">
-            DATA MASTER • INFRASTRUKTUR GEDUNG & RUANG
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">
-            Master Gedung & Ruangan Kampus
-          </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Kelola data gedung, atribut ruangan, PIC, serta klik baris ruangan
-            untuk menginspeksi aset, jadwal, dan catatan ruang.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={openAddBuildingModal}
-          >
-            <Building2 className="w-4 h-4" aria-hidden="true" />
-            <span>Tambah Gedung</span>
-          </Button>
-          <Button type="button" variant="primary" onClick={openAddRoomModal}>
-            <Plus className="w-4 h-4" aria-hidden="true" />
-            <span>Tambah Ruangan</span>
-          </Button>
-        </div>
-      </section>
+      <PageHeader
+        icon={Building2}
+        title="Master Gedung & Ruangan Kampus"
+        description="Kelola data gedung, atribut ruangan, PIC, serta klik baris ruangan untuk menginspeksi aset, jadwal, dan catatan ruang."
+        actions={
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={openAddBuildingModal}
+            >
+              <Building2 className="w-4 h-4" aria-hidden="true" />
+              <span>Tambah Gedung</span>
+            </Button>
+            <Button type="button" variant="primary" onClick={openAddRoomModal}>
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              <span>Tambah Ruangan</span>
+            </Button>
+          </>
+        }
+      />
 
       {/* Ringkasan Gedung */}
       <section
@@ -501,7 +494,7 @@ export function RuanganView() {
           return (
             <div
               key={bld.id}
-              className="p-4 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col justify-between"
+              className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
@@ -566,7 +559,7 @@ export function RuanganView() {
       {/* Toolbar Ringkas: Cari + Filter Popover + Kolom */}
       <section
         aria-label="Filter dan Pencarian Ruangan"
-        className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900"
+        className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
       >
         <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[240px]">
           <input

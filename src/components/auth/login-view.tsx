@@ -66,7 +66,7 @@ export function LoginView() {
     const isMaster = authUser.role === "master_admin";
     return (
       <div className="w-full max-w-xl mx-auto py-4">
-        <div className="rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 space-y-6">
+        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 space-y-6">
           <div className="flex items-start gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
             <div className="p-2.5 rounded-lg bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-300">
               <ShieldCheck className="w-6 h-6" aria-hidden="true" />
@@ -143,7 +143,7 @@ export function LoginView() {
 
   return (
     <div className="w-full max-w-md mx-auto py-2">
-      <div className="rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-7 space-y-5">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-7 space-y-5">
         <div className="space-y-1.5 pb-3 border-b border-slate-200 dark:border-slate-800">
           <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#1E3A5F] dark:text-sky-400 flex items-center gap-1.5">
             <KeyRound className="w-3.5 h-3.5" aria-hidden="true" />

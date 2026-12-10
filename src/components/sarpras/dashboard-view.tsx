@@ -10,6 +10,7 @@ import {
   CalendarClock,
   CheckCircle2,
   DoorOpen,
+  LayoutDashboard,
   Package,
   Plus,
   ScrollText,
@@ -30,6 +31,7 @@ import {
   PriorityBadge,
   RoomStatusBadge,
 } from "@/components/sarpras/status-badges";
+import { PageHeader } from "@/components/ui/page-header";
 
 export function DashboardView() {
   const {
@@ -122,50 +124,42 @@ export function DashboardView() {
   return (
     <div className="space-y-8">
       {/* Header Halaman & Aksi Cepat Operasional */}
-      <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-slate-300 dark:border-slate-800">
-        <div>
-          <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#1E3A5F] dark:text-sky-400">
-            PUSAT KENDALI FASILITAS KAMPUS (DATA SIMULASI TERLABEL)
-          </p>
-          <h1 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            Dashboard Ringkasan Sarana Prasarana
-          </h1>
-          <p className="mt-1 text-sm text-slate-700 dark:text-slate-300 max-w-2xl">
-            Pemantauan ketersediaan ruang perkuliahan, kondisi inventaris fisik,
-            sirkulasi peminjaman harian, serta antrean tiket perbaikan teknisi.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          {canAccessPage("sirkulasi-invent") ? (
-            <Link
-              href="/sarpras/sirkulasi-invent"
-              className="min-h-[44px] px-4 py-2.5 inline-flex items-center gap-2 rounded-md border border-slate-400 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] dark:focus-visible:ring-sky-400"
-            >
-              <Cable className="w-4 h-4" aria-hidden="true" />
-              <span>Sirkulasi Invent</span>
-            </Link>
-          ) : null}
-          {canAccessPage("peminjaman") ? (
-            <Link
-              href="/sarpras/peminjaman"
-              className="min-h-[44px] px-4 py-2.5 inline-flex items-center gap-2 rounded-md bg-[#1E3A5F] text-white hover:bg-[#152943] dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] dark:focus-visible:ring-sky-400"
-            >
-              <Plus className="w-4 h-4" aria-hidden="true" />
-              <span>Catat Peminjaman</span>
-            </Link>
-          ) : null}
-          {canAccessPage("pemeliharaan") ? (
-            <Link
-              href="/sarpras/pemeliharaan"
-              className="min-h-[44px] px-4 py-2.5 inline-flex items-center gap-2 rounded-md bg-amber-700 text-white hover:bg-amber-800 dark:bg-amber-500 dark:text-slate-950 dark:hover:bg-amber-400 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
-            >
-              <Wrench className="w-4 h-4" aria-hidden="true" />
-              <span>Lapor Kerusakan</span>
-            </Link>
-          ) : null}
-        </div>
-      </section>
+      <PageHeader
+        icon={LayoutDashboard}
+        title="Dashboard Ringkasan Sarana Prasarana"
+        description="Pemantauan ketersediaan ruang perkuliahan, kondisi inventaris fisik, sirkulasi peminjaman harian, serta antrean tiket perbaikan teknisi."
+        actions={
+          <>
+            {canAccessPage("sirkulasi-invent") ? (
+              <Link
+                href="/sarpras/sirkulasi-invent"
+                className="min-h-[44px] px-4 py-2.5 inline-flex items-center gap-2 rounded-md border border-slate-400 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] dark:focus-visible:ring-sky-400"
+              >
+                <Cable className="w-4 h-4" aria-hidden="true" />
+                <span>Sirkulasi Invent</span>
+              </Link>
+            ) : null}
+            {canAccessPage("peminjaman") ? (
+              <Link
+                href="/sarpras/peminjaman"
+                className="min-h-[44px] px-4 py-2.5 inline-flex items-center gap-2 rounded-md bg-[#1E3A5F] text-white hover:bg-[#152943] dark:bg-sky-500 dark:text-slate-950 dark:hover:bg-sky-400 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] dark:focus-visible:ring-sky-400"
+              >
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                <span>Catat Peminjaman</span>
+              </Link>
+            ) : null}
+            {canAccessPage("pemeliharaan") ? (
+              <Link
+                href="/sarpras/pemeliharaan"
+                className="min-h-[44px] px-4 py-2.5 inline-flex items-center gap-2 rounded-md bg-amber-700 text-white hover:bg-amber-800 dark:bg-amber-500 dark:text-slate-950 dark:hover:bg-amber-400 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+              >
+                <Wrench className="w-4 h-4" aria-hidden="true" />
+                <span>Lapor Kerusakan</span>
+              </Link>
+            ) : null}
+          </>
+        }
+      />
 
       {/* KPI Cards dengan Variasi Bobot Hierarki (R-14: Focal Point pada Perbaikan & Sirkulasi) */}
       <section aria-label="Indikator Kinerja Utama Sarana Prasarana">
@@ -216,7 +210,7 @@ export function DashboardView() {
           </div>
 
           {/* Kartu 2 (3 kolom): Total Ruangan Aktif */}
-          <div className="lg:col-span-3 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between">
+          <div className="lg:col-span-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-mono font-semibold text-slate-600 dark:text-slate-400">
@@ -262,7 +256,7 @@ export function DashboardView() {
           </div>
 
           {/* Kartu 3 (3 kolom): Total Aset Terdaftar */}
-          <div className="lg:col-span-3 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between">
+          <div className="lg:col-span-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-mono font-semibold text-slate-600 dark:text-slate-400">
@@ -307,7 +301,7 @@ export function DashboardView() {
           </div>
 
           {/* Kartu 4 (2 kolom): Peminjaman Aktif Hari Ini */}
-          <div className="lg:col-span-2 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between">
+          <div className="lg:col-span-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="text-xs font-mono font-semibold text-slate-600 dark:text-slate-400">
@@ -352,7 +346,7 @@ export function DashboardView() {
       {/* Panel Operasional Dua Kolom Asimetris (RHYTHM 2: 7 Kolom Okupansi vs 5 Kolom Tiket Kerusakan) */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Kolom Kiri (7/12): Ruangan yang Sedang Digunakan & Sirkulasi Hari Ini */}
-        <div className="lg:col-span-7 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col">
+        <div className="lg:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col">
           <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
@@ -499,7 +493,7 @@ export function DashboardView() {
         </div>
 
         {/* Kolom Kanan (5/12): Tiket Laporan Kerusakan Terbaru */}
-        <div className="lg:col-span-5 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col">
+        <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col">
           <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
@@ -573,7 +567,7 @@ export function DashboardView() {
       </section>
 
       {/* Panel Sirkulasi Invent Kantor Staf: Alat Sedang Dipinjam Kelas */}
-      <section className="rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div className="flex items-center gap-2.5">
             <Cable
@@ -661,7 +655,7 @@ export function DashboardView() {
 
       {/* Panel Bawah: Peringatan Stok BHP Minimum & Ringkasan Gedung (Variasi Komposisi RHYTHM 2) */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-6 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+        <div className="lg:col-span-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
           <div className="flex items-center justify-between gap-2 mb-4">
             <div className="flex items-center gap-2.5">
               <Boxes
@@ -729,7 +723,7 @@ export function DashboardView() {
           )}
         </div>
 
-        <div className="lg:col-span-6 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+        <div className="lg:col-span-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
           <div className="flex items-center justify-between gap-2 mb-4">
             <div className="flex items-center gap-2.5">
               <Building2
@@ -827,7 +821,7 @@ export function DashboardView() {
 
         return (
           <section aria-label="Ringkasan Antrean Tugas Akhir">
-            <div className="rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div className="flex items-center gap-2.5">
                   <ScrollText

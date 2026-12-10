@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   ArrowDownLeft,
   ArrowUpRight,
+  Boxes,
   CheckCircle2,
   Edit3,
   Plus,
@@ -34,6 +35,7 @@ import {
   ErrorStateView,
   LoadingStateView,
 } from "@/components/ui/data-states";
+import { PageHeader } from "@/components/ui/page-header";
 
 const BHP_CATEGORIES: ConsumableCategory[] = [
   "ATK & Kelas",
@@ -400,35 +402,28 @@ export function BhpView() {
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-slate-300 dark:border-slate-800">
-        <div>
-          <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#1E3A5F] dark:text-sky-400">
-            SUB-MODUL 06 • PERSEDIAAN OPERASIONAL & LOG MUTASI ATK
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">
-            Barang Habis Pakai (BHP) & ATK Kampus
-          </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
-            Pemantauan stok operasional harian dengan indikator peringatan merah
-            bila di bawah batas minimum. Klik baris item untuk membuka kartu
-            riwayat mutasi.
-          </p>
-        </div>
-
-        <Button
-          type="button"
-          variant="primary"
-          onClick={openAddConsumableModal}
-        >
-          <Plus className="w-4 h-4" aria-hidden="true" />
-          <span>Tambah Item BHP Baru</span>
-        </Button>
-      </section>
+      <PageHeader
+        icon={Boxes}
+        title="Barang Habis Pakai (BHP) & ATK Kampus"
+        description="Pemantauan stok operasional harian dengan indikator peringatan merah bila di bawah batas minimum. Klik baris item untuk membuka kartu riwayat mutasi."
+        actions={
+          <>
+            <Button
+              type="button"
+              variant="primary"
+              onClick={openAddConsumableModal}
+            >
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              <span>Tambah Item BHP Baru</span>
+            </Button>
+          </>
+        }
+      />
 
       {/* Toolbar Ringkas */}
       <section
         aria-label="Filter Barang Habis Pakai"
-        className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900"
+        className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
       >
         <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[240px]">
           <input
@@ -500,7 +495,7 @@ export function BhpView() {
       />
 
       {/* Riwayat Log Mutasi Barang Masuk & Keluar */}
-      <section className="rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800">
           <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
             Log Riwayat Mutasi Barang Masuk & Keluar

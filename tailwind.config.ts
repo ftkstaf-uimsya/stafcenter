@@ -10,14 +10,16 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-jakarta)", "system-ui", "sans-serif"],
-        mono: ["var(--font-jetbrains)", "monospace"],
-        pixel: ["var(--font-pixel)", "var(--font-jetbrains)", "monospace"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "monospace"],
+        pixel: ["var(--font-pixel)", "var(--font-mono)", "monospace"],
       },
       colors: {
         campus: {
           navy: "#1E3A5F",
           navyDark: "#152943",
+          navySoft: "#EEF3F9",
+          navyLine: "#C9D6E8",
           blue: "#1D4ED8",
           ochre: "#B45309",
           ochreLight: "#FEF3C7",

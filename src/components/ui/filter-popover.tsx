@@ -59,7 +59,7 @@ export function FilterPopover({
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        className={`min-h-[44px] px-3.5 py-2 inline-flex items-center gap-2 rounded-md border text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] dark:focus-visible:ring-sky-400 ${
+        className={`min-h-[44px] px-3.5 py-2 inline-flex items-center gap-2 rounded-lg border text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] dark:focus-visible:ring-sky-400 ${
           activeCount > 0
             ? "border-[#1E3A5F] bg-[#1E3A5F]/10 text-[#1E3A5F] dark:border-sky-400 dark:bg-sky-950/60 dark:text-sky-300"
             : "border-slate-400 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700"
@@ -78,7 +78,7 @@ export function FilterPopover({
         <div
           role="region"
           aria-label={title}
-          className="absolute right-0 sm:left-0 sm:right-auto mt-2 w-72 sm:w-80 z-40 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-4 space-y-4"
+          className="absolute right-0 sm:left-0 sm:right-auto mt-2 w-72 sm:w-80 z-40 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-4 space-y-4"
         >
           <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
@@ -187,7 +187,7 @@ export function ColumnsTogglePopover({
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        className="min-h-[44px] px-3.5 py-2 inline-flex items-center gap-2 rounded-md border border-slate-400 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] dark:focus-visible:ring-sky-400"
+        className="min-h-[44px] px-3.5 py-2 inline-flex items-center gap-2 rounded-lg border border-slate-400 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] dark:focus-visible:ring-sky-400"
       >
         <Columns3 className="w-4 h-4 shrink-0" aria-hidden="true" />
         <span>Kolom</span>
@@ -197,7 +197,7 @@ export function ColumnsTogglePopover({
         <div
           role="region"
           aria-label="Atur visibilitas kolom tabel"
-          className="absolute right-0 mt-2 w-60 z-40 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3 space-y-2"
+          className="absolute right-0 mt-2 w-60 z-40 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3 space-y-2"
         >
           <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 px-1">
             Tampilkan Kolom Tabel

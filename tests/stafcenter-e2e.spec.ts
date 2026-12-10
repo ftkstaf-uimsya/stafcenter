@@ -310,15 +310,16 @@ test.describe("StafCenter E2E Verification (Non-Destructive)", () => {
     await page.keyboard.press("Escape");
 
     // Uji toggle tema Gelap -> Terang
-    const themeToggle = page.getByRole("button", {
-      name: /Aktifkan tema gelap|Gelap/i,
-    });
-    await themeToggle.click();
+    await page.getByRole("button", { name: "Buka menu akun" }).click();
+    await page
+      .getByRole("menuitem", { name: /Aktifkan Tema Gelap/i })
+      .click();
     await expect(page.locator("html")).toHaveClass(/dark/);
     await page
-      .getByRole("button", { name: /Aktifkan tema terang|Terang/i })
+      .getByRole("menuitem", { name: /Aktifkan Tema Terang/i })
       .click();
     await expect(page.locator("html")).not.toHaveClass(/dark/);
+    await page.keyboard.press("Escape");
 
     // Uji responsif tablet 820px dan mobile 375px tanpa horizontal overflow
     await page.setViewportSize({ width: 820, height: 1180 });

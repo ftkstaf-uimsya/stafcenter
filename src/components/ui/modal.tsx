@@ -57,7 +57,7 @@ export function Modal({
       aria-describedby={description ? descId : undefined}
     >
       <div
-        className={`relative w-full ${maxWidthClass} max-h-[90dvh] flex flex-col rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 shadow-xl overflow-hidden`}
+        className={`relative w-full ${maxWidthClass} max-h-[90dvh] flex flex-col rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 shadow-xl overflow-hidden`}
       >
         <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
           <div>

@@ -50,6 +50,7 @@ import {
 import { KanbanBoard, KanbanColumnDef } from "@/components/ui/kanban-board";
 import { EntityDrawerSections } from "@/components/ui/entity-drawer-sections";
 import { ErrorStateView, LoadingStateView } from "@/components/ui/data-states";
+import { PageHeader } from "@/components/ui/page-header";
 
 interface TugasAkhirBoardViewProps {
   track: ThesisTrack;
@@ -683,55 +684,48 @@ export function TugasAkhirBoardView({
   return (
     <div className="space-y-6">
       {/* Header Halaman */}
-      <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-4 border-b border-slate-300 dark:border-slate-800">
-        <div className="space-y-1">
-          <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#1E3A5F] dark:text-sky-400">
-            TUGAS AKHIR • {trackLabel.toUpperCase()}
-          </p>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-            {pageTitle}
-          </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 max-w-3xl">
-            {pageSubtitle}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          {canAccessSibling ? (
-            <div
-              role="group"
-              aria-label={`Pindah sub-menu ${trackLabel}`}
-              className="inline-flex rounded-md border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 p-0.5"
-            >
-              <Link
-                href={getThesisHref(track, "proposal")}
-                className={`min-h-[40px] px-3 inline-flex items-center rounded text-xs font-bold transition-colors ${
-                  stage === "proposal"
-                    ? "bg-white dark:bg-slate-900 text-[#1E3A5F] dark:text-sky-400 shadow-sm"
-                    : "text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white"
-                }`}
+      <PageHeader
+        icon={FileText}
+        title={pageTitle}
+        description={pageSubtitle}
+        actions={
+          <>
+            {canAccessSibling ? (
+              <div
+                role="group"
+                aria-label={`Pindah sub-menu ${trackLabel}`}
+                className="inline-flex rounded-md border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 p-0.5"
               >
-                Proposal
-              </Link>
-              <Link
-                href={getThesisHref(track, "sidang")}
-                className={`min-h-[40px] px-3 inline-flex items-center rounded text-xs font-bold transition-colors ${
-                  stage === "sidang"
-                    ? "bg-white dark:bg-slate-900 text-[#1E3A5F] dark:text-sky-400 shadow-sm"
-                    : "text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white"
-                }`}
-              >
-                Sidang
-              </Link>
-            </div>
-          ) : null}
+                <Link
+                  href={getThesisHref(track, "proposal")}
+                  className={`min-h-[40px] px-3 inline-flex items-center rounded text-xs font-bold transition-colors ${
+                    stage === "proposal"
+                      ? "bg-white dark:bg-slate-900 text-[#1E3A5F] dark:text-sky-400 shadow-sm"
+                      : "text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white"
+                  }`}
+                >
+                  Proposal
+                </Link>
+                <Link
+                  href={getThesisHref(track, "sidang")}
+                  className={`min-h-[40px] px-3 inline-flex items-center rounded text-xs font-bold transition-colors ${
+                    stage === "sidang"
+                      ? "bg-white dark:bg-slate-900 text-[#1E3A5F] dark:text-sky-400 shadow-sm"
+                      : "text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white"
+                  }`}
+                >
+                  Sidang
+                </Link>
+              </div>
+            ) : null}
 
-          <Button type="button" variant="primary" onClick={openAddModal}>
-            <Plus className="w-4 h-4" aria-hidden="true" />
-            <span>Daftarkan Berkas Mahasiswa</span>
-          </Button>
-        </div>
-      </section>
+            <Button type="button" variant="primary" onClick={openAddModal}>
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              <span>Daftarkan Berkas Mahasiswa</span>
+            </Button>
+          </>
+        }
+      />
 
       {/* Banner peringatan bila tabel SQL migrasi 011 belum dibuat di database live */}
       {isLiveSupabase && !thesisWorkflowsAvailable ? (
@@ -769,7 +763,7 @@ export function TugasAkhirBoardView({
             return (
               <div
                 key={colId}
-                className="rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-col justify-between"
+                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-col justify-between"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
@@ -797,7 +791,7 @@ export function TugasAkhirBoardView({
       {/* Toolbar Pencarian, Filter & Switch Board / Tabel */}
       <section
         aria-label="Filter dan Pencarian Papan Kerja"
-        className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900"
+        className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
       >
         <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[240px]">
           <input

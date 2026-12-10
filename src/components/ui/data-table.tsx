@@ -76,10 +76,10 @@ export function DataTable<T>({
   }
 
   return (
-    <div className="w-full overflow-x-auto rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
+    <div className="w-full overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
       <table className="w-full text-left border-collapse">
         <thead>
-          <tr className="border-b border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/90">
+          <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60">
             {selectable ? (
               <th scope="col" className="w-11 px-3 py-3 text-center">
                 <input
@@ -98,14 +98,14 @@ export function DataTable<T>({
               <th
                 key={col.key}
                 scope="col"
-                className={`px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200 ${col.className || ""}`}
+                className={`px-4 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 ${col.className || ""}`}
               >
                 {col.header}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-sm text-slate-900 dark:text-slate-100">
+        <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm text-slate-900 dark:text-slate-100">
           {data.map((row) => {
             const key = rowKey(row);
             const isSelected = activeRowKey === key;
@@ -127,15 +127,15 @@ export function DataTable<T>({
                 }
                 className={`transition-colors ${
                   isSelected
-                    ? "bg-sky-50/90 dark:bg-sky-950/40"
+                    ? "bg-campus-navySoft dark:bg-sky-950/40"
                     : onRowClick
-                    ? "cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/70 focus-visible:outline-none focus-visible:bg-sky-50 dark:focus-visible:bg-slate-800"
+                    ? "cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/70 focus-visible:outline-none focus-visible:bg-campus-navySoft dark:focus-visible:bg-slate-800"
                     : "hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
                 }`}
               >
                 {selectable ? (
                   <td
-                    className="w-11 px-3 py-3.5 align-top text-center"
+                    className="w-11 px-3 py-4 align-top text-center"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <input
@@ -150,7 +150,7 @@ export function DataTable<T>({
                 {visibleColumns.map((col) => (
                   <td
                     key={col.key}
-                    className={`px-4 py-3.5 align-top ${col.className || ""}`}
+                    className={`px-4 py-4 align-top ${col.className || ""}`}
                   >
                     {col.render(row)}
                   </td>

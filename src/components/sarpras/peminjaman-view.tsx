@@ -41,6 +41,7 @@ import {
 } from "@/components/ui/data-states";
 import { BookingStatusBadge } from "@/components/sarpras/status-badges";
 import { BookingLoanForm } from "@/components/sarpras/booking-loan-form";
+import { PageHeader } from "@/components/ui/page-header";
 
 const BORROWER_ROLES: BorrowerRole[] = ["Dosen", "Staf", "Mahasiswa/Ormawa"];
 const BOOKING_STATUSES: BookingStatus[] = [
@@ -458,40 +459,37 @@ export function PeminjamanView() {
 
   return (
     <div className="space-y-5">
-      <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-slate-300 dark:border-slate-800">
-        <div>
-          <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#1E3A5F] dark:text-sky-400">
-            SUB-MODUL 04 • SIRKULASI RUANGAN &amp; ALAT PORTABEL
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">
-            Peminjaman &amp; Reservasi Fasilitas
-          </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+      <PageHeader
+        icon={CalendarClock}
+        title="Peminjaman &amp; Reservasi Fasilitas"
+        description={
+          <>
             Alur sirkulasi dengan validasi deteksi bentrok jadwal otomatis (
             <em>Conflict Detection</em>). Klik kartu atau baris untuk membuka
             panel detail.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <Link
-            href="/sarpras/sirkulasi-invent/pinjam-cepat?mode=fasilitas"
-            className="min-h-[44px] px-3.5 py-2 inline-flex items-center gap-2 rounded-md border border-slate-400 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] dark:focus-visible:ring-sky-400"
-          >
-            <ClipboardPlus className="w-4 h-4" aria-hidden="true" />
-            <span>Pinjam Cepat</span>
-          </Link>
-          <Button type="button" variant="primary" onClick={openBookingModal}>
-            <Plus className="w-4 h-4" aria-hidden="true" />
-            <span>Ajukan Peminjaman Baru</span>
-          </Button>
-        </div>
-      </section>
+          </>
+        }
+        actions={
+          <>
+            <Link
+              href="/sarpras/sirkulasi-invent/pinjam-cepat?mode=fasilitas"
+              className="min-h-[44px] px-3.5 py-2 inline-flex items-center gap-2 rounded-md border border-slate-400 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] dark:focus-visible:ring-sky-400"
+            >
+              <ClipboardPlus className="w-4 h-4" aria-hidden="true" />
+              <span>Pinjam Cepat</span>
+            </Link>
+            <Button type="button" variant="primary" onClick={openBookingModal}>
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              <span>Ajukan Peminjaman Baru</span>
+            </Button>
+          </>
+        }
+      />
 
       {/* Toolbar Ringkas Tunggal: Cari + Filter Popover + Pengalih Tampilan + Kolom */}
       <section
         aria-label="Toolbar Sirkulasi Peminjaman"
-        className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900"
+        className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
       >
         <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[240px]">
           <input

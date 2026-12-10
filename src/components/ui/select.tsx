@@ -282,7 +282,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             disabled={disabled}
             required={required}
             aria-label={ariaLabel}
-            className={`w-full min-h-[44px] px-3.5 py-2 text-sm rounded-md bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border ${
+            className={`w-full min-h-[44px] px-3.5 py-2 text-sm rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border ${
               error
                 ? "border-red-600 dark:border-red-500"
                 : "border-slate-400 dark:border-slate-600"
@@ -480,7 +480,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
               }
             }}
             onKeyDown={handleInputKeyDown}
-            className={`w-full min-h-[44px] pl-3.5 pr-16 py-2 text-sm rounded-md bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 border ${
+            className={`w-full min-h-[44px] pl-3.5 pr-16 py-2 text-sm rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 border ${
               error
                 ? "border-red-600 dark:border-red-500"
                 : isOpen

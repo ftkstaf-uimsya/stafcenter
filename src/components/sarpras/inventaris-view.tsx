@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
   Edit3,
   FileSpreadsheet,
+  Package,
   Plus,
   Printer,
   QrCode,
@@ -44,6 +45,7 @@ import { AssetImportModal } from "@/components/sarpras/asset-import-modal";
 import { BarcodeLabelModal } from "@/components/ui/barcode-label-modal";
 import { PrintableBarcodeItem } from "@/lib/barcode/render-codes";
 import { matchesFlexibleQuery } from "@/lib/search-normalize";
+import { PageHeader } from "@/components/ui/page-header";
 
 const ASSET_CONDITIONS: AssetCondition[] = [
   "Baik",
@@ -427,67 +429,64 @@ export function InventarisView() {
 
   return (
     <div className="space-y-5">
-      <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-slate-300 dark:border-slate-800">
-        <div>
-          <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#1E3A5F] dark:text-sky-400">
-            SUB-MODUL 03 • REGISTRASI & AUDIT BARANG KAMPUS
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">
-            Inventaris Aset & Barang
-          </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+      <PageHeader
+        icon={Package}
+        title="Inventaris Aset & Barang"
+        description={
+          <>
             Penomoran otomatis (
             <code className="font-mono font-bold">
               INV-[KATEGORI]-[TAHUN]-[URUT]
             </code>
             ). Klik baris aset untuk melihat riwayat servis, catatan, dan dokumen
             BAST.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={
-              filteredAssets.length === 0 && selectedAssetRowKeys.length === 0
-            }
-            onClick={() => {
-              const selectedSet = new Set(selectedAssetRowKeys);
-              const chosen =
-                selectedSet.size > 0
-                  ? assets.filter((a) => selectedSet.has(a.id))
-                  : filteredAssets;
-              if (chosen.length === 0) return;
-              setBarcodePrintItems(chosen.map(toAssetPrintableItem));
-            }}
-          >
-            <Printer className="w-4 h-4" aria-hidden="true" />
-            <span>
-              {selectedAssetRowKeys.length > 0
-                ? `Cetak QR (${selectedAssetRowKeys.length} dipilih)`
-                : "Cetak QR Massal"}
-            </span>
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setImportModalOpen(true)}
-          >
-            <FileSpreadsheet className="w-4 h-4" aria-hidden="true" />
-            <span>Import Excel</span>
-          </Button>
-          <Button type="button" variant="primary" onClick={openAddModal}>
-            <Plus className="w-4 h-4" aria-hidden="true" />
-            <span>Registrasi Aset Baru</span>
-          </Button>
-        </div>
-      </section>
+          </>
+        }
+        actions={
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={
+                filteredAssets.length === 0 && selectedAssetRowKeys.length === 0
+              }
+              onClick={() => {
+                const selectedSet = new Set(selectedAssetRowKeys);
+                const chosen =
+                  selectedSet.size > 0
+                    ? assets.filter((a) => selectedSet.has(a.id))
+                    : filteredAssets;
+                if (chosen.length === 0) return;
+                setBarcodePrintItems(chosen.map(toAssetPrintableItem));
+              }}
+            >
+              <Printer className="w-4 h-4" aria-hidden="true" />
+              <span>
+                {selectedAssetRowKeys.length > 0
+                  ? `Cetak QR (${selectedAssetRowKeys.length} dipilih)`
+                  : "Cetak QR Massal"}
+              </span>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setImportModalOpen(true)}
+            >
+              <FileSpreadsheet className="w-4 h-4" aria-hidden="true" />
+              <span>Import Excel</span>
+            </Button>
+            <Button type="button" variant="primary" onClick={openAddModal}>
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              <span>Registrasi Aset Baru</span>
+            </Button>
+          </>
+        }
+      />
 
       {/* Toolbar Ringkas */}
       <section
         aria-label="Filter dan Pencarian Aset"
-        className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900"
+        className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
       >
         <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[240px]">
           <input

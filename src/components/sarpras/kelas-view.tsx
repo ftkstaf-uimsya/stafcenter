@@ -1,7 +1,12 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Edit3, Plus, Trash2 } from "lucide-react";
+import {
+  Edit3,
+  Plus,
+  School,
+  Trash2,
+} from "lucide-react";
 import {
   buildAcademicClassCode,
   normalizeAngkatanYear,
@@ -33,6 +38,7 @@ import { EntityDrawerSections } from "@/components/ui/entity-drawer-sections";
 import { ErrorStateView, LoadingStateView } from "@/components/ui/data-states";
 import { MasterAdminGuard } from "@/components/sarpras/master-admin-guard";
 import { matchesFlexibleQuery } from "@/lib/search-normalize";
+import { PageHeader } from "@/components/ui/page-header";
 
 export function KelasView() {
   const {
@@ -343,30 +349,23 @@ export function KelasView() {
 
   return (
     <div className="space-y-5">
-      <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-slate-300 dark:border-slate-800">
-        <div>
-          <p className="text-xs font-mono font-bold uppercase tracking-wider text-[#1E3A5F] dark:text-sky-400">
-            DATA MASTER • ROMBONGAN BELAJAR & KETUA KELAS (DPM)
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">
-            Data Master Kelas & DPM
-          </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
-            Referensi resmi Prodi (MPI, PBA, TBIG, TBIN, TMTK, TIPA, PAI),
-            tahun angkatan 2 digit, bagian kelas A-D, serta nama DPM sebagai
-            penanggung jawab peminjaman kelas.
-          </p>
-        </div>
-
-        <Button type="button" variant="primary" onClick={openAddModal}>
-          <Plus className="w-4 h-4" aria-hidden="true" />
-          <span>Tambah Kelas Baru</span>
-        </Button>
-      </section>
+      <PageHeader
+        icon={School}
+        title="Data Master Kelas & DPM"
+        description="Referensi resmi Prodi (MPI, PBA, TBIG, TBIN, TMTK, TIPA, PAI), tahun angkatan 2 digit, bagian kelas A-D, serta nama DPM sebagai penanggung jawab peminjaman kelas."
+        actions={
+          <>
+            <Button type="button" variant="primary" onClick={openAddModal}>
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              <span>Tambah Kelas Baru</span>
+            </Button>
+          </>
+        }
+      />
 
       <section
         aria-label="Filter dan Pencarian Kelas"
-        className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-lg border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900"
+        className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
       >
         <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[240px]">
           <input
