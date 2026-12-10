@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { CameraPhotoModal } from "@/components/ui/camera-photo-modal";
+import { RoomScheduleNotice } from "@/components/akademik/room-schedule-notice";
 
 const BORROWER_ROLES: BorrowerRole[] = ["Dosen", "Staf", "Mahasiswa/Ormawa"];
 const TARGET_TYPES: BookingTargetType[] = [
@@ -627,6 +628,14 @@ export function BookingLoanForm({
             required
           />
         </div>
+
+        {targetType !== "Alat" ? (
+          <RoomScheduleNotice
+            roomId={roomId}
+            slot={{ date: bookingDate, start: startTime, end: endTime }}
+            excludeClassId={selectedClassId}
+          />
+        ) : null}
 
         {mode === "inline" ? (
           <Select

@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { CalendarDays, DoorOpen, Edit3, GraduationCap, Plus, Trash2, Upload, Users } from "lucide-react";
+import { Building2, CalendarDays, DoorOpen, Edit3, GraduationCap, Plus, Trash2, Upload, Users } from "lucide-react";
 import { useSarpras } from "@/lib/supabase/sarpras-context";
 import { useJadwal } from "@/lib/akademik/use-jadwal";
 import { buildScheduleRows, sortByDayAndTime, type ScheduleRow } from "@/lib/akademik/rows";
+import { matchesSearch, parseSearchTerms } from "@/lib/akademik/search";
 import {
   CONDITIONAL_CLASS_LABEL,
   CONDITIONAL_SEMESTER_MIN,
@@ -17,6 +18,7 @@ import { PRODI_ENUM_LIST, PRODI_LABELS } from "@/lib/supabase/seed-data";
 import { PageHeader } from "@/components/ui/page-header";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Select } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Drawer } from "@/components/ui/drawer";
@@ -24,11 +26,12 @@ import { ConfirmDeleteModal } from "@/components/ui/confirm-delete-modal";
 import { ErrorStateView, LoadingStateView } from "@/components/ui/data-states";
 import { MasterAdminGuard } from "@/components/sarpras/master-admin-guard";
 import { SessionCard, WeekSchedule } from "@/components/akademik/week-schedule";
+import { EmptyRoomsPanel } from "@/components/akademik/empty-rooms-panel";
 import { ScheduleFormModal } from "@/components/akademik/schedule-form-modal";
 import { ImportJadwalModal } from "@/components/akademik/import-jadwal-modal";
 import type { CourseSchedule } from "@/types/akademik";
 
-type ViewMode = "hari-ini" | "kelas" | "dosen" | "ruang";
+type ViewMode = "hari-ini" | "kelas" | "dosen" | "ruang" | "ruang-kosong";
 
 const TEAM_FILTER = "__TIM__";
 
@@ -38,6 +41,7 @@ export function JadwalKuliahView() {
 
   const [mode, setMode] = useState<ViewMode>("hari-ini");
   const [prodiFilter, setProdiFilter] = useState("ALL");
+  const [searchQuery, setSearchQuery] = useState("");
   const [classId, setClassId] = useState("");
   const [lecturerId, setLecturerId] = useState("");
   const [roomId, setRoomId] = useState("");
@@ -106,6 +110,13 @@ export function JadwalKuliahView() {
   const todayRows = useMemo(
     () => prodiRows.filter((r) => r.schedule.day_of_week === now.day),
     [now.day, prodiRows]
+  );
+
+  const searchTerms = useMemo(() => parseSearchTerms(searchQuery), [searchQuery]);
+  const isSearching = searchTerms.length > 0;
+  const searchResults = useMemo(
+    () => (isSearching ? prodiRows.filter((r) => matchesSearch(r.searchText, searchTerms)) : []),
+    [isSearching, prodiRows, searchTerms]
   );
 
   const filteredRows = useMemo(() => {
@@ -195,13 +206,14 @@ export function JadwalKuliahView() {
           { id: "hari-ini", label: `Hari Ini (${DAY_LABELS[now.day]})`, icon: CalendarDays, count: todayRows.length },
           { id: "kelas", label: "Per Kelas", icon: Users },
           { id: "dosen", label: "Per Dosen", icon: GraduationCap },
-          { id: "ruang", label: "Per Ruang", icon: DoorOpen },
+          { id: "ruang", label: "Per Ruang", icon: Building2 },
+          { id: "ruang-kosong", label: "Ruang Kosong", icon: DoorOpen },
         ]}
       />
 
       <section
         aria-label="Filter jadwal"
-        className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
+        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
       >
         <Select
           label="Periode"
@@ -209,19 +221,32 @@ export function JadwalKuliahView() {
           onChange={(e) => setPeriod(e.target.value)}
           options={data.periods.map((p) => ({ value: p, label: formatPeriodLabel(p) }))}
         />
-        <Select
-          label="Program Studi"
-          value={prodiFilter}
-          onChange={(e) => setProdiFilter(e.target.value)}
-          options={[
-            { value: "ALL", label: "Semua Prodi" },
-            ...PRODI_ENUM_LIST.map((p) => ({ value: p, label: `${p} - ${PRODI_LABELS[p]}` })),
-          ]}
-        />
-        {selector}
+        {mode !== "ruang-kosong" ? (
+          <>
+            <Select
+              label="Program Studi"
+              value={prodiFilter}
+              onChange={(e) => setProdiFilter(e.target.value)}
+              options={[
+                { value: "ALL", label: "Semua Prodi" },
+                ...PRODI_ENUM_LIST.map((p) => ({ value: p, label: `${p} - ${PRODI_LABELS[p]}` })),
+              ]}
+            />
+            <Input
+              label="Cari Jadwal"
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Makul, dosen, kelas, ruang, hari"
+            />
+            {isSearching ? null : selector}
+          </>
+        ) : null}
       </section>
 
-      {rows.length === 0 ? (
+      {mode === "ruang-kosong" ? (
+        <EmptyRoomsPanel period={period} rows={rows} />
+      ) : rows.length === 0 ? (
         <div className="p-8 text-center rounded-xl border border-dashed border-slate-300 dark:border-slate-700 space-y-3">
           <p className="text-sm text-slate-700 dark:text-slate-300">
             Belum ada jadwal untuk {formatPeriodLabel(period)}.
@@ -231,6 +256,14 @@ export function JadwalKuliahView() {
             <span>Impor dari Excel</span>
           </Button>
         </div>
+      ) : isSearching ? (
+        <section aria-label="Hasil pencarian" className="space-y-3">
+          <p role="status" className="text-sm text-slate-700 dark:text-slate-300">
+            <span className="font-bold text-slate-900 dark:text-slate-100">{searchResults.length} sesi</span> cocok
+            dengan &ldquo;{searchQuery.trim()}&rdquo;
+          </p>
+          <WeekSchedule rows={searchResults} hide={null} onSelect={setSelected} />
+        </section>
       ) : mode === "hari-ini" ? (
         filteredRows.length === 0 ? (
           <p className="p-6 text-center text-sm text-slate-600 dark:text-slate-400 rounded-xl border border-dashed border-slate-300 dark:border-slate-700">

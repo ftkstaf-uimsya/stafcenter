@@ -56,9 +56,15 @@ test.describe("Akademik: Jadwal Kuliah (Non-Destruktif)", () => {
     const tabs = page.getByRole("tab", { name: /Per Kelas/ });
     await expect(failed.or(tabs)).toBeVisible();
     test.skip(await failed.isVisible(), "Tabel jadwal belum ada di database (migrasi 015 belum dijalankan).");
-    for (const name of [/Hari Ini/, /Per Kelas/, /Per Dosen/, /Per Ruang/]) {
+    for (const name of [/Hari Ini/, /Per Kelas/, /Per Dosen/, /Per Ruang/, /Ruang Kosong/]) {
       await expect(page.getByRole("tab", { name })).toBeVisible();
     }
+    await page.getByLabel("Cari Jadwal").fill("kata-yang-tidak-ada");
+    await expect(page.getByRole("status").filter({ hasText: "0 sesi" })).toBeVisible();
+    await page.getByLabel("Cari Jadwal").fill("");
+    await page.getByRole("tab", { name: /Ruang Kosong/ }).click();
+    await expect(page.getByText(/dari \d+ ruang kosong/)).toBeVisible();
+
     await page.getByRole("button", { name: "Impor Excel" }).click();
     await expect(page.getByRole("dialog", { name: "Impor Jadwal dari Excel" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Unduh Templat" })).toBeVisible();

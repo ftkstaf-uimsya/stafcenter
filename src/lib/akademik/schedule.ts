@@ -125,6 +125,22 @@ function getJakartaDateParts(now: Date): { year: number; month: number } {
   return { year: pick("year"), month: pick("month") };
 }
 
+/** Tanggal kalender WIB, format YYYY-MM-DD. */
+export function getJakartaDateString(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+/** Tambah menit ke HH:MM, dibatasi 23:59 agar tetap di hari yang sama. */
+export function addMinutesToTime(time: string, minutes: number): string {
+  const total = Math.min(timeToMinutes(time) + minutes, 23 * 60 + 59);
+  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
 export function getJakartaDayAndTime(now: Date = new Date()): {
   day: DayOfWeek;
   time: string;

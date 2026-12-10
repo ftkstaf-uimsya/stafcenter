@@ -13,7 +13,12 @@ import {
 } from "../src/lib/akademik/schedule";
 import { buildJadwalWorkbookBuffer, parseJadwalWorkbook, type JadwalSheetRow } from "../src/lib/akademik/excel";
 import { planScheduleImport, type ExistingMasters } from "../src/lib/akademik/import-plan";
+import { computeRoomAvailability, dayOfWeekFromDate, findRoomScheduleClashes } from "../src/lib/akademik/room-availability";
+import { buildScheduleRows } from "../src/lib/akademik/rows";
+import { matchesSearch, parseSearchTerms } from "../src/lib/akademik/search";
 import { PRODI_LABELS } from "../src/lib/supabase/seed-data";
+import type { CourseSchedule } from "../src/types/akademik";
+import type { AcademicClass, Booking, Course, Lecturer, Room } from "../src/types/sarpras";
 
 const PERIOD = "2026/2027-GANJIL";
 const EMPTY_MASTERS: ExistingMasters = {
@@ -22,6 +27,49 @@ const EMPTY_MASTERS: ExistingMasters = {
   lecturerKeys: new Set(),
   roomKeys: new Set(),
 };
+
+const room = (id: string, code: string, overrides: Partial<Room> = {}): Room => ({
+  id,
+  code,
+  name: `Ruang ${code}`,
+  building_id: "g1",
+  floor: 1,
+  category: "Ruang Kelas",
+  capacity: 40,
+  pic_name: "-",
+  pic_contact: "-",
+  status: "Tersedia",
+  facilities_notes: "",
+  created_at: "",
+  ...overrides,
+});
+
+const ROOMS = [
+  room("r1", "1-SM5"),
+  room("r2", "C22"),
+  room("r3", "C23", { status: "Perbaikan" }),
+  room("r4", "AULA", { category: "Aula" }),
+];
+
+const session = (id: string, start: string, end: string): CourseSchedule => ({
+  id,
+  academic_period: PERIOD,
+  class_id: "k1",
+  course_id: "m1",
+  lecturer_id: "d1",
+  room_id: "r1",
+  day_of_week: 4,
+  start_time: start,
+  end_time: end,
+  created_at: "",
+});
+
+const ROWS = buildScheduleRows(PERIOD, [session("s1", "08:00", "09:20"), session("s2", "10:40", "12:00")], {
+  academicClasses: [{ id: "k1", class_code: "MPI-26A", prodi: "MPI", angkatan_year: "26", class_section: "A" } as AcademicClass],
+  courses: [{ id: "m1", name: "FIQH DAN USHUL FIQH", prodi: "MPI", semester: 1, sks: 2, is_active: true, created_at: "" } as Course],
+  lecturers: [{ id: "d1", full_name: "AHMAD SOFI YULLAH, M.Pd." } as Lecturer],
+  rooms: ROOMS,
+});
 
 const row = (overrides: Partial<JadwalSheetRow>): JadwalSheetRow => ({
   prodi: "MPI",
@@ -120,6 +168,49 @@ test.describe("Akademik: logika jadwal kuliah", () => {
     expect(plan.summary.errors).toEqual([]);
     expect(plan.summary.sessions).toBe(2);
     expect(plan.summary.warnings.map((w) => w.message).join("\n")).toContain("Kelas kondisional");
+  });
+
+  test("pencarian: tanda hubung diabaikan, banyak kata dibaca DAN", () => {
+    const found = (query: string) => ROWS.filter((r) => matchesSearch(r.searchText, parseSearchTerms(query))).length;
+    expect(found("mpi1a")).toBe(2);
+    expect(found("MPI-26A")).toBe(2);
+    expect(found("1sm5 kamis")).toBe(2);
+    expect(found("ahmad ushul")).toBe(2);
+    expect(found("ahmad senin")).toBe(0);
+    expect(parseSearchTerms(" - ")).toEqual([]);
+  });
+
+  test("ruang kosong: irisan jam, batas tepat, perbaikan, dan kategori", () => {
+    const check = (start: string, end: string) =>
+      computeRoomAvailability({ date: "2026-12-10", start, end }, ROWS, ROOMS, [], ["Ruang Kelas"]);
+    expect(dayOfWeekFromDate("2026-12-10")).toBe(4);
+    expect(dayOfWeekFromDate("2026-12-13")).toBe(7);
+    expect(check("09:00", "09:40").map((a) => [a.room.code, a.state])).toEqual([
+      ["1-SM5", "dipakai"],
+      ["C22", "kosong"],
+      ["C23", "perbaikan"],
+    ]);
+    const between = check("09:20", "10:40")[0];
+    expect(between.state).toBe("kosong");
+    expect(between.nextUse?.schedule.start_time).toBe("10:40");
+    expect(findRoomScheduleClashes(ROWS, "r1", { date: "2026-12-11", start: "08:00", end: "09:00" })).toEqual([]);
+    expect(findRoomScheduleClashes(ROWS, "r1", { date: "2026-12-10", start: "08:00", end: "09:00" })).toHaveLength(1);
+  });
+
+  test("ruang kosong: peminjaman hanya jadi catatan, tidak memblokir", () => {
+    const booking = {
+      id: "b1",
+      room_id: "r2",
+      booking_date: "2026-12-10",
+      start_time: "08:00:00",
+      end_time: "10:00:00",
+      status: "Disetujui",
+    } as Booking;
+    const slot = { date: "2026-12-10", start: "09:00", end: "09:40" };
+    const bookings = [booking, { ...booking, id: "b2", status: "Ditolak" } as Booking];
+    const c22 = computeRoomAvailability(slot, ROWS, ROOMS, bookings, ["Ruang Kelas"]).find((a) => a.room.code === "C22");
+    expect(c22?.state).toBe("kosong");
+    expect(c22?.bookings.map((b) => b.id)).toEqual(["b1"]);
   });
 
   test("templat kosong bisa dibaca ulang tanpa baris", async () => {

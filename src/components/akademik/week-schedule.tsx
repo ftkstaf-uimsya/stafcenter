@@ -9,8 +9,8 @@ export type SessionCardDetail = "kelas" | "dosen" | "ruang";
 
 interface SessionCardProps {
   row: ScheduleRow;
-  /** Info yang sudah jelas dari konteks tampilan tidak diulang di kartu. */
-  hide: SessionCardDetail;
+  /** Info yang sudah jelas dari konteks tampilan tidak diulang di kartu; null = tampilkan semua. */
+  hide: SessionCardDetail | null;
   isLive?: boolean;
   onSelect: (row: ScheduleRow) => void;
 }
@@ -59,7 +59,7 @@ export function SessionCard({ row, hide, isLive = false, onSelect }: SessionCard
 
 interface WeekScheduleProps {
   rows: ScheduleRow[];
-  hide: SessionCardDetail;
+  hide: SessionCardDetail | null;
   onSelect: (row: ScheduleRow) => void;
 }
 

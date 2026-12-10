@@ -36,6 +36,7 @@ import {
   ScanCodeOutcome,
 } from "@/components/ui/barcode-scanner-modal";
 import { CameraPhotoModal } from "@/components/ui/camera-photo-modal";
+import { RoomScheduleNotice } from "@/components/akademik/room-schedule-notice";
 
 const OFFICE_KIT_CATEGORIES: OfficeKitCategory[] = [
   "Kabel HDMI",
@@ -643,6 +644,8 @@ export function QuickLoanForm({
             }))}
           />
         </div>
+
+        <RoomScheduleNotice roomId={roomId} excludeClassId={selectedClassId} />
 
         <div className="space-y-2.5">
           <div className="flex items-center justify-between gap-2">

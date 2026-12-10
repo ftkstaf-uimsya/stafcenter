@@ -4,6 +4,7 @@ import {
   isConditionalSemester,
   TEAM_TEACHING_LABEL,
 } from "@/lib/akademik/schedule";
+import { buildScheduleSearchText } from "@/lib/akademik/search";
 import type { CourseSchedule } from "@/types/akademik";
 import type { AcademicClass, Course, Lecturer, Room } from "@/types/sarpras";
 
@@ -22,6 +23,8 @@ export interface ScheduleRow {
   lecturerLabel: string;
   roomLabel: string;
   courseLabel: string;
+  /** Teks padat untuk pencarian, lihat lib/akademik/search. */
+  searchText: string;
 }
 
 interface MasterLists {
@@ -42,13 +45,13 @@ export function buildScheduleRows(
   const lecturers = byId(masters.lecturers);
   const rooms = byId(masters.rooms);
 
-  return schedules.map((schedule) => {
+  return schedules.map((schedule): ScheduleRow => {
     const academicClass = classes.get(schedule.class_id) ?? null;
     const course = courses.get(schedule.course_id) ?? null;
     const lecturer = schedule.lecturer_id ? (lecturers.get(schedule.lecturer_id) ?? null) : null;
     const room = schedule.room_id ? (rooms.get(schedule.room_id) ?? null) : null;
     const semester = academicClass ? angkatanToSemester(period, academicClass.angkatan_year) : null;
-    return {
+    const row: Omit<ScheduleRow, "searchText"> = {
       schedule,
       course,
       academicClass,
@@ -63,6 +66,7 @@ export function buildScheduleRows(
       roomLabel: room?.code ?? "Belum ada ruang",
       courseLabel: course?.name ?? "-",
     };
+    return { ...row, searchText: buildScheduleSearchText(row) };
   });
 }
 
