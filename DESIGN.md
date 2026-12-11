@@ -102,3 +102,9 @@
   - **Halaman publik `/daftar-ta` & `/cek-status-ta`** tanpa sidebar, kepala halaman bidang Navy polos. Berkas hanya JPG maks. 10 MB, diunggah langsung dari browser ke bucket privat `ta-berkas` karena melebihi batas body fungsi Vercel.
   - **NIS menjadi kata sandi cek status:** pendaftaran dengan NIM yang sudah ada tetapi NIS berbeda ditolak, pesan gagal masuk dibuat seragam, dan percobaan gagal dibatasi di database (30 per IP dan 10 per NIM tiap 15 menit; login berhasil tidak dihitung agar WiFi kampus tidak terblokir).
   - **Impor Excel 2 langkah** mengikuti pola Rekap Perangkat: cocok per NIM, sel kosong tidak menghapus data, baris bermasalah dilewati dan ditampilkan.
+
+- **Phase 16 (Installer Desktop & Android):**
+  - **Pembungkus tipis, bukan aplikasi terpisah:** installer Windows/macOS (Tauri v2) dan Android (TWA) hanya membuka `ftkuimsya.vercel.app`, sehingga tampilan dan aturan desain di dokumen ini berlaku apa adanya dan tidak ada UI kedua yang perlu dijaga. Tanpa widget, tray, atau fitur khusus desktop (keputusan pemilik).
+  - **Ikon aplikasi:** logo resmi FTK UIMSYA (lingkaran hijau, latar transparan) dipakai utuh untuk ikon `any`, favicon, dan ikon desktop. Ikon `maskable` Android dan `apple-icon` diberi latar putih dengan logo diperkecil (78% dan 90%) agar teks di tepi lingkaran tidak terpotong oleh bentuk ikon launcher.
+  - **Warna tema `#1E3A5F` (Navy Akademik), bukan hijau logo:** warna logo tetap milik logo; bilah status, splash, dan `theme-color` mengikuti identitas aplikasi agar tidak memperkenalkan warna merek baru. Latar splash `#F8FAFC`; varian gelap Android `#0F172A`.
+  - **Halaman offline desktop** (`wrappers/desktop-tauri/offline/index.html`) memakai token yang sama (kartu `rounded-xl`-setara 12px, border slate, tombol Navy 44px, mode gelap) tanpa ilustrasi.

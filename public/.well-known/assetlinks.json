@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.ftkuimsya",
+      "sha256_cert_fingerprints": ["CB:23:AD:DE:16:7B:B6:83:0B:D7:8C:5C:50:BC:B2:58:37:01:1A:58:98:57:94:3F:4D:63:21:36:1E:A7:9A:44"]
+    }
+  }
+]

@@ -8,3 +8,18 @@ build/
 Thumbs.db
 *.tsbuildinfo
 next-env.d.ts
+
+# Installer desktop & Android (wrappers/): hasil build dan kunci penandatangan tidak pernah di-commit
+*.keystore
+*.jks
+*.keystore.base64.txt
+wrappers/desktop-tauri/src-tauri/target/
+wrappers/desktop-tauri/src-tauri/gen/
+wrappers/desktop-tauri/src-tauri/icons/
+wrappers/desktop-tauri/tauri.version.json
+# Bubblewrap membuat proyek Gradle di folder ini saat build; hanya sumbernya yang disimpan.
+wrappers/android-twa/*
+!wrappers/android-twa/twa-manifest.json
+!wrappers/android-twa/build-twa-ci.cjs
+!wrappers/android-twa/generate-keystore.ps1
+!wrappers/android-twa/README.md

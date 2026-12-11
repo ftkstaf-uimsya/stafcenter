@@ -34,6 +34,7 @@ File ini wajib dibaca oleh setiap agen AI (Claude, Codex, Copilot, dll.) sebelum
 - `supabase/migrations/NNN_nama.sql` + `supabase/schema.sql` — skema database.
 - `DESIGN.md` — sumber kebenaran desain visual & log keputusan (kode aturan `R-xx`, `C-x`). **Baca sebelum mengubah UI.**
 - `tests/stafcenter-e2e.spec.ts` — tes E2E Playwright.
+- `wrappers/` + `.github/workflows/build-installers.yml` — installer desktop (Tauri v2: `.exe`/`.msi`/`.dmg`/`.pkg`) dan Android (TWA: `.apk`) yang membuka situs live; dirilis lewat tag `installer-vX.Y.Z`, lihat `wrappers/README.md`. Ikon aplikasi di `public/icons/` + `src/app/icon.png` / `apple-icon.png`, manifest di `src/app/manifest.ts`.
 
 **Konteks "migrasi":** pemilik menyebut pekerjaan ini sebagai *project migrasi FTK UIMSYA*. Ruang lingkup migrasinya (apa yang dipindah, dari mana ke mana) **belum tertulis di sini** — tanyakan pemilik sebelum mengerjakan apa pun yang berkaitan dengan migrasi, lalu minta agar bagian ini diperbarui.
 

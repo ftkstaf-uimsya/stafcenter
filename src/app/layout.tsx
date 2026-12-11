@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono, Silkscreen } from "next/font/google";
 import "./globals.css";
 import { SarprasProvider } from "@/lib/supabase/sarpras-context";
@@ -29,6 +29,12 @@ export const metadata: Metadata = {
   title: "FTK UIMSYA | Sistem Administrasi & Sarana Prasarana Kampus",
   description:
     "Portal operasional terpadu untuk manajemen gedung, ruangan, inventaris aset, sirkulasi peminjaman, pemeliharaan fasilitas, dan barang habis pakai kampus.",
+  applicationName: "FTK UIMSYA",
+  appleWebApp: { capable: true, title: "FTK UIMSYA", statusBarStyle: "default" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#1E3A5F",
 };
 
 export default function RootLayout({

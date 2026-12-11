@@ -1,0 +1,238 @@
+name: Build Installers (APK, EXE, MSI, DMG, PKG)
+
+# Tag installer-vX.Y.Z = rilis resmi. Jalan manual hanya menghasilkan artifact uji, tanpa rilis.
+on:
+  push:
+    tags:
+      - 'installer-v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versi uji (X.Y.Z)'
+        required: true
+        default: '0.0.1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-installers-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  version:
+    name: Tentukan Versi
+    runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.parse.outputs.name }}
+      code: ${{ steps.parse.outputs.code }}
+    steps:
+      - id: parse
+        env:
+          RAW_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || inputs.version }}
+        run: |
+          VERSION="${RAW_VERSION#installer-v}"
+          if [[ ! "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)$ ]]; then
+            echo "::error::Versi '$VERSION' tidak valid. Pakai format X.Y.Z tanpa nol di depan (Y dan Z maksimal 99), contoh tag installer-v1.0.0."
+            exit 1
+          fi
+          # versionCode Android wajib naik tiap rilis: 1.2.3 -> 10203.
+          CODE=$(( BASH_REMATCH[1] * 10000 + BASH_REMATCH[2] * 100 + BASH_REMATCH[3] ))
+          if (( CODE < 1 )); then
+            echo "::error::Versi 0.0.0 tidak bisa dipakai sebagai versionCode Android."
+            exit 1
+          fi
+          echo "name=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "Versi $VERSION (versionCode $CODE)"
+
+  android:
+    name: Android (.apk)
+    needs: version
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: wrappers/android-twa
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Siapkan Android SDK
+        run: |
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f | head -n 1)"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;36.1.0"
+          # Bubblewrap memvalidasi SDK dengan mencari folder tools/ atau bin/ di root SDK.
+          if [ ! -e "$SDK_DIR/tools" ] && [ ! -e "$SDK_DIR/bin" ]; then
+            sudo ln -sfn "$(dirname "$SDKMANAGER")" "$SDK_DIR/bin"
+          fi
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+
+      - name: Pasang keystore penandatangan
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Secret $name belum diisi. Lihat wrappers/android-twa/README.md."
+              exit 1
+            fi
+          done
+          echo "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > android.keystore
+          FINGERPRINT=$(keytool -list -v -keystore android.keystore -alias "$ANDROID_KEY_ALIAS" \
+            -storepass "$ANDROID_KEYSTORE_PASSWORD" | awk '/SHA256:/ {print $2}')
+          echo "SHA-256 keystore: $FINGERPRINT"
+          # Tanpa sidik jari yang cocok di assetlinks.json, APK tetap jalan tetapi menampilkan bar URL Chrome.
+          if ! curl -fsSL https://ftkuimsya.vercel.app/.well-known/assetlinks.json | grep -qi "$FINGERPRINT"; then
+            echo "::warning::SHA-256 keystore belum ada di https://ftkuimsya.vercel.app/.well-known/assetlinks.json; APK akan menampilkan bar URL."
+          fi
+
+      - name: Build & tanda tangani APK
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          APP_VERSION_NAME: ${{ needs.version.outputs.name }}
+          APP_VERSION_CODE: ${{ needs.version.outputs.code }}
+        run: |
+          npm install --no-save --no-audit --no-fund @bubblewrap/core@1.28.1
+          node build-twa-ci.cjs
+
+      - name: Hapus keystore dari runner
+        if: always()
+        run: rm -f android.keystore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-android
+          path: wrappers/android-twa/FTK-UIMSYA-Android.apk
+          if-no-files-found: error
+
+  windows:
+    name: Windows (.exe / .msi)
+    needs: version
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: wrappers/desktop-tauri
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: wrappers/desktop-tauri/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: wrappers/desktop-tauri/src-tauri -> target
+
+      - name: Build installer Windows
+        env:
+          APP_VERSION: ${{ needs.version.outputs.name }}
+        run: |
+          npm ci
+          npx tauri icon ../../public/icons/icon-512.png
+          # Versi dari tag lewat berkas JSON agar tidak bergantung pada aturan kutip shell Windows.
+          printf '{"version":"%s"}' "$APP_VERSION" > tauri.version.json
+          npx tauri build --config tauri.version.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-windows
+          path: |
+            wrappers/desktop-tauri/src-tauri/target/release/bundle/nsis/*.exe
+            wrappers/desktop-tauri/src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: error
+
+  macos:
+    name: macOS (.dmg / .pkg, Universal)
+    needs: version
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: wrappers/desktop-tauri
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: wrappers/desktop-tauri/package-lock.json
+
+      # Universal = satu installer untuk Mac Apple Silicon dan Intel.
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: wrappers/desktop-tauri/src-tauri -> target
+
+      - name: Build installer macOS
+        env:
+          APP_VERSION: ${{ needs.version.outputs.name }}
+        run: |
+          npm ci
+          npx tauri icon ../../public/icons/icon-512.png
+          printf '{"version":"%s"}' "$APP_VERSION" > tauri.version.json
+          npx tauri build --target universal-apple-darwin --config tauri.version.json
+          BUNDLE_DIR=src-tauri/target/universal-apple-darwin/release/bundle
+          pkgbuild \
+            --install-location /Applications \
+            --component "$BUNDLE_DIR/macos/FTK UIMSYA.app" \
+            --version "$APP_VERSION" \
+            "$BUNDLE_DIR/FTK-UIMSYA-macOS.pkg"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-macos
+          path: |
+            wrappers/desktop-tauri/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+            wrappers/desktop-tauri/src-tauri/target/universal-apple-darwin/release/bundle/*.pkg
+          if-no-files-found: error
+
+  release:
+    name: Terbitkan GitHub Release
+    needs: [android, windows, macos]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            release-assets/*.apk
+            release-assets/*.exe
+            release-assets/*.msi
+            release-assets/*.dmg
+            release-assets/*.pkg
