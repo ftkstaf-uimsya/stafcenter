@@ -512,3 +512,8 @@ CREATE TABLE IF NOT EXISTS public.help_settings (
 );
 
 ALTER TABLE public.help_settings ENABLE ROW LEVEL SECURITY;
+
+-- MENU ABSENSI DOSEN & STAF: tabel absensi_peserta (link pribadi /absen/[kode]), absensi_zona (zona lingkaran per kampus),
+-- absensi_catatan (absen datang/pulang + foto + koordinat), absensi_settings (satu baris aturan), bucket privat absensi-foto,
+-- serta isian awal peserta dari lecturers dan zona Kampus 1 & 2 ada di migrasi 023_absensi.sql (bergantung pada tabel lecturers
+-- dari migrasi 016 yang belum tercantum di berkas ini). Fungsi ta_hit_rate_limit dari migrasi 020 dipakai ulang untuk batas akses.

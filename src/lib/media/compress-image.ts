@@ -5,9 +5,10 @@
 export async function compressPhotoIfNeeded(
   file: File,
   maxDimension = 1600,
-  quality = 0.82
+  quality = 0.82,
+  minBytes = 1.2 * 1024 * 1024
 ): Promise<File> {
-  if (!file.type.startsWith("image/") || file.size <= 1.2 * 1024 * 1024) {
+  if (!file.type.startsWith("image/") || file.size <= minBytes) {
     return file;
   }
 

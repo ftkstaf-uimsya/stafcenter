@@ -90,6 +90,12 @@ const ROUTE_META: Record<
     label: "Checklist Dokumen",
   },
   "/rekap-perangkat/dosen": { group: "Rekap Perangkat", label: "Per Dosen" },
+  "/absensi": { group: "Absensi Dosen & Staf", label: "Ringkasan" },
+  "/absensi/harian": { group: "Absensi Dosen & Staf", label: "Log Harian" },
+  "/absensi/verifikasi": { group: "Absensi Dosen & Staf", label: "Verifikasi Luar Zona" },
+  "/absensi/rekap": { group: "Absensi Dosen & Staf", label: "Rekap Bulanan" },
+  "/absensi/peserta": { group: "Absensi Dosen & Staf", label: "Peserta & Link" },
+  "/absensi/pengaturan": { group: "Absensi Dosen & Staf", label: "Zona & Aturan" },
   "/sarpras/ruangan": {
     group: "Data Master",
     label: "Gedung & Ruangan",

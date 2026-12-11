@@ -13,6 +13,7 @@ export type SarprasPageGroup =
   | "tata_usaha"
   | "akademik"
   | "rekap_perangkat"
+  | "absensi"
   | "data_master";
 
 export interface SarprasPageMeta {
@@ -121,6 +122,13 @@ export const SARPRAS_PAGES: SarprasPageMeta[] = [
     label: "Rekap Perangkat Pembelajaran",
     shortLabel: "Rekap Perangkat",
     group: "rekap_perangkat",
+  },
+  {
+    key: "absensi",
+    href: "/absensi",
+    label: "Absensi Dosen & Staf",
+    shortLabel: "Absensi",
+    group: "absensi",
   },
   {
     key: "ruangan",
@@ -234,6 +242,11 @@ export const PERMISSION_PRESETS: Array<{
     id: "staf_rekap_perangkat",
     label: "Staf Rekap Perangkat (1)",
     pages: ["rekap-perangkat"],
+  },
+  {
+    id: "staf_absensi",
+    label: "Staf Absensi (1)",
+    pages: ["absensi"],
   },
   {
     id: "pimpinan_tte",

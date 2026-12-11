@@ -64,7 +64,8 @@ export type SarprasPageKey =
   | "persuratan-template"
   | "jadwal-kuliah"
   | "inventaris-ftk"
-  | "rekap-perangkat";
+  | "rekap-perangkat"
+  | "absensi";
 
 export interface StaffAccount {
   id: string;

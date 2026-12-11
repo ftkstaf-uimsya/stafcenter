@@ -735,6 +735,10 @@ export function AkunView() {
                         title: "Menu REKAP PERANGKAT (1 Halaman)",
                       },
                       {
+                        group: "absensi",
+                        title: "Menu ABSENSI DOSEN & STAF (1 Halaman)",
+                      },
+                      {
                         group: "data_master",
                         title: "Menu DATA MASTER (8 Halaman)",
                       },

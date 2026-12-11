@@ -37,7 +37,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     pathname?.startsWith("/scan/") ||
     pathname?.startsWith("/verifikasi-surat/") ||
     pathname === "/daftar-ta" ||
-    pathname === "/cek-status-ta";
+    pathname === "/cek-status-ta" ||
+    pathname?.startsWith("/absen/");
   const isMejaKerjaPage =
     pathname === "/sarpras/meja-kerja" ||
     pathname?.startsWith("/sarpras/meja-kerja/");

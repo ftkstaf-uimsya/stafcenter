@@ -16,6 +16,10 @@ interface CameraPhotoModalProps {
   onClose: () => void;
   onCapture: (file: File) => void;
   title?: string;
+  description?: string;
+  /** "user" = kamera depan (swafoto absensi); bawaan kamera belakang untuk foto barang. */
+  facingMode?: "environment" | "user";
+  fileNamePrefix?: string;
 }
 
 interface VideoDeviceOption {
@@ -28,6 +32,9 @@ export function CameraPhotoModal({
   onClose,
   onCapture,
   title = "Ambil Foto Bukti Peminjaman",
+  description = "Ambil foto langsung dari kamera laptop atau HP sebagai bukti serah terima barang.",
+  facingMode = "environment",
+  fileNamePrefix = "foto-pinjam",
 }: CameraPhotoModalProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -102,7 +109,7 @@ export function CameraPhotoModal({
           try {
             stream = await navigator.mediaDevices.getUserMedia({
               video: {
-                facingMode: { ideal: "environment" },
+                facingMode: { ideal: facingMode },
                 width: { ideal: 1280 },
                 height: { ideal: 960 },
               },
@@ -205,7 +212,7 @@ export function CameraPhotoModal({
       cancelled = true;
       stopActiveStream();
     };
-  }, [capturedUrl, isOpen, retryNonce, selectedDeviceId, stopActiveStream]);
+  }, [capturedUrl, facingMode, isOpen, retryNonce, selectedDeviceId, stopActiveStream]);
 
   const handleSnap = () => {
     const video = videoRef.current;
@@ -249,7 +256,7 @@ export function CameraPhotoModal({
   const handleConfirmPhoto = () => {
     if (!capturedBlob) return;
     const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-    const file = new File([capturedBlob], `foto-pinjam-${stamp}.jpg`, {
+    const file = new File([capturedBlob], `${fileNamePrefix}-${stamp}.jpg`, {
       type: "image/jpeg",
       lastModified: Date.now(),
     });
@@ -262,7 +269,7 @@ export function CameraPhotoModal({
       isOpen={isOpen}
       onClose={onClose}
       title={title}
-      description="Ambil foto langsung dari kamera laptop atau HP sebagai bukti serah terima barang."
+      description={description}
       maxWidthClass="max-w-lg"
     >
       <div className="space-y-4">
@@ -353,7 +360,7 @@ export function CameraPhotoModal({
           ref={fallbackInputRef}
           type="file"
           accept="image/*"
-          capture="environment"
+          capture={facingMode}
           className="hidden"
           onChange={(e) => {
             const file = e.target.files?.[0];

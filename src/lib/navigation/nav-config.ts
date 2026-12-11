@@ -6,6 +6,7 @@ import {
   Building2,
   Cable,
   CalendarClock,
+  CalendarRange,
   ClipboardList,
   ClipboardPlus,
   Database,
@@ -17,6 +18,8 @@ import {
   LayoutDashboard,
   LayoutTemplate,
   ListChecks,
+  ListTodo,
+  MapPinned,
   type LucideIcon,
   Mail,
   Monitor,
@@ -28,8 +31,10 @@ import {
   ShieldCheck,
   Signature,
   Tags,
+  UserCheck,
   UserCog,
   Users,
+  UsersRound,
   Warehouse,
   Wrench,
 } from "lucide-react";
@@ -364,6 +369,52 @@ export function buildNavGroups({
       ]
     : [];
 
+  const absensiEntries: NavEntry[] = canAccessPage("absensi")
+    ? [
+        {
+          href: "/absensi",
+          label: "Ringkasan",
+          shortLabel: "Absensi",
+          icon: PieChart,
+          exactMatch: true,
+        },
+        {
+          href: "/absensi/harian",
+          label: "Log Harian",
+          shortLabel: "Log Harian",
+          icon: ClipboardList,
+        },
+        {
+          href: "/absensi/verifikasi",
+          label: "Verifikasi Luar Zona",
+          shortLabel: "Verifikasi",
+          icon: ListTodo,
+        },
+        {
+          href: "/absensi/rekap",
+          label: "Rekap Bulanan",
+          shortLabel: "Rekap Absen",
+          icon: CalendarRange,
+        },
+        {
+          href: "/absensi/peserta",
+          label: "Peserta & Link",
+          shortLabel: "Peserta",
+          icon: UsersRound,
+        },
+        ...(isMasterAdmin
+          ? [
+              {
+                href: "/absensi/pengaturan",
+                label: "Zona & Aturan",
+                shortLabel: "Zona",
+                icon: MapPinned,
+              },
+            ]
+          : []),
+      ]
+    : [];
+
   const dataMasterEntries: NavEntry[] = [
     ...link("ruangan", {
       href: "/sarpras/ruangan",
@@ -464,6 +515,13 @@ export function buildNavGroups({
       shortLabel: "Perangkat",
       icon: FolderCheck,
       entries: rekapPerangkatEntries,
+    },
+    {
+      key: "absensi",
+      label: "Absensi Dosen & Staf",
+      shortLabel: "Absensi",
+      icon: UserCheck,
+      entries: absensiEntries,
     },
     {
       key: "tugas-akhir",

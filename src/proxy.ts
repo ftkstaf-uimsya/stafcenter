@@ -77,6 +77,7 @@ export function proxy(request: NextRequest) {
       pathname.startsWith("/tata-usaha") ||
       pathname.startsWith("/akademik") ||
       pathname.startsWith("/rekap-perangkat") ||
+      pathname.startsWith("/absensi") ||
       pathname.startsWith("/beranda") ||
       pathname.startsWith("/profil") ||
       pathname.startsWith("/bantuan") ||
@@ -101,6 +102,7 @@ export const config = {
     "/tata-usaha/:path*",
     "/akademik/:path*",
     "/rekap-perangkat/:path*",
+    "/absensi/:path*",
     "/beranda/:path*",
     "/profil/:path*",
     "/bantuan/:path*",

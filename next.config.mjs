@@ -36,7 +36,7 @@ const nextConfig = {
           {
             key: "Permissions-Policy",
             value:
-              "camera=(self), microphone=(), geolocation=(), browsing-topics=()",
+              "camera=(self), microphone=(), geolocation=(self), browsing-topics=()",
           },
           {
             key: "Strict-Transport-Security",
