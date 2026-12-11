@@ -131,6 +131,8 @@ jobs:
     runs-on: windows-latest
     defaults:
       run:
+        # defaults job menggantikan defaults workflow; tanpa ini Windows memakai PowerShell dan $APP_VERSION kosong.
+        shell: bash
         working-directory: wrappers/desktop-tauri
     steps:
       - uses: actions/checkout@v5
