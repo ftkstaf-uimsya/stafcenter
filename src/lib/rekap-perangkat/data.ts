@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getCurrentPeriodKey, parsePeriodKey } from "@/lib/akademik/schedule";
-import { isDocType } from "@/lib/rekap-perangkat/perangkat";
+import { isDocType, toProdiCode } from "@/lib/rekap-perangkat/perangkat";
 import { PerangkatError, toPerangkatError } from "@/lib/rekap-perangkat/server";
 import type { PerangkatDokumen, PerangkatRow, RekapPerangkatData } from "@/types/rekap-perangkat";
 
@@ -71,7 +71,7 @@ function toPerangkatRow(raw: RawRow, inSchedule: boolean): PerangkatRow {
     id: raw.id,
     course_id: raw.course_id,
     course_name: raw.course?.name ?? "-",
-    prodi: raw.course?.prodi ?? "-",
+    prodi: raw.course ? toProdiCode(raw.course.prodi) : "-",
     semester: raw.course?.semester ?? 0,
     sks: raw.course?.sks ?? 0,
     lecturer_id: raw.lecturer_id,
@@ -180,5 +180,5 @@ export async function findPengampu(
   if (res.error) throw toPerangkatError(res.error);
   const row = res.data as unknown as { id: string; academic_period: string; course: { prodi: string } | null } | null;
   if (!row) throw new PerangkatError("Baris rekap tidak ditemukan. Muat ulang halaman.", 404);
-  return { id: row.id, academic_period: row.academic_period, prodi: row.course?.prodi ?? "LAINNYA" };
+  return { id: row.id, academic_period: row.academic_period, prodi: row.course ? toProdiCode(row.course.prodi) : "LAINNYA" };
 }
