@@ -8,7 +8,7 @@ import {
   isTeamName,
   lecturerMatchKey,
   missingDocs,
-  normalizeProdi,
+  toProdiCode,
   percent,
   countSubmitted,
 } from "@/lib/rekap-perangkat/perangkat";
@@ -115,7 +115,7 @@ export async function parsePerangkatWorkbook(buffer: Buffer): Promise<ParsedPera
       }
       out.rows.push({
         rowNumber: r,
-        prodi: normalizeProdi(cellText(row.getCell(col("prodi")).value)),
+        prodi: toProdiCode(cellText(row.getCell(col("prodi")).value)),
         lecturerName,
         courseName,
         marks,

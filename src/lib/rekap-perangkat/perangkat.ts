@@ -1,3 +1,4 @@
+import { PRODI_ENUM_LIST, PRODI_LABELS } from "@/lib/supabase/seed-data";
 import type { PerangkatDocType, PerangkatRow } from "@/types/rekap-perangkat";
 
 export const PERANGKAT_DOC_TYPES: readonly PerangkatDocType[] = ["rps", "rtm", "kontrak", "uts", "uas"];
@@ -211,9 +212,16 @@ export function isTeamName(name: string): boolean {
   return /^(TEAM|TIM)\s+PRODI\b/i.test(name.trim());
 }
 
-/** "S1-PBA" / "pba" → "PBA". */
-export function normalizeProdi(value: string): string {
-  return value.toUpperCase().replace(/^S1\s*-\s*/, "").replace(/\s+/g, "").trim();
+/**
+ * Kolom courses.prodi berisi nama lengkap ("Tadris Bahasa Inggris"), sedangkan Excel & tampilan memakai kode.
+ * "Tadris Bahasa Inggris" / "S1-TBIG" / "tbig" → "TBIG"; nilai lain dikembalikan apa adanya.
+ */
+export function toProdiCode(value: string): string {
+  const text = value.replace(/\s+/g, " ").trim();
+  const code = text.toUpperCase().replace(/^S1\s*-\s*/, "");
+  if ((PRODI_ENUM_LIST as string[]).includes(code)) return code;
+  const byLabel = PRODI_ENUM_LIST.find((p) => PRODI_LABELS[p].toLowerCase() === text.toLowerCase());
+  return byLabel ?? text;
 }
 
 /** Isi sel status dari Excel: √ / v / ✓ / ya / 1 dianggap terkumpul. */

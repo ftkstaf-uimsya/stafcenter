@@ -6,10 +6,10 @@ import {
   isTeamName,
   lecturerMatchKey,
   missingDocs,
-  normalizeProdi,
   perangkatFileExtension,
   summarizeByLecturer,
   summarizeByProdi,
+  toProdiCode,
   toWhatsAppNumber,
 } from "../src/lib/rekap-perangkat/perangkat";
 import { buildPerangkatWorkbook, parsePerangkatWorkbook, planPerangkatImport } from "../src/lib/rekap-perangkat/excel";
@@ -57,7 +57,9 @@ test.describe("Rekap Perangkat: logika murni", () => {
     expect(lecturerMatchKey("Drs. H. Muh. Khozin Kharis, MH")).toBe("MUHKHOZINKHARIS");
     expect(isTeamName("Tim Prodi MPI")).toBe(true);
     expect(isTeamName("TEAM PRODI TBIN")).toBe(true);
-    expect(normalizeProdi("S1-PBA")).toBe("PBA");
+    expect(toProdiCode("S1-PBA")).toBe("PBA");
+    expect(toProdiCode("Tadris Bahasa Inggris")).toBe("TBIG");
+    expect(toProdiCode("tipa")).toBe("TIPA");
   });
 
   test("isi sel status Excel", () => {
