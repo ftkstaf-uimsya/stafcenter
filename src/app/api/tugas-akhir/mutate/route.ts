@@ -95,7 +95,9 @@ export async function POST(request: NextRequest) {
           const res = await supabase
             .from("ta_mahasiswa")
             .update({ komentar: KOMENTAR_LENGKAP, updated_at: now })
-            .eq("id", data.mahasiswa_id);
+            .eq("id", data.mahasiswa_id)
+            // Komentar kosong selalu disimpan null; tulisan staf tidak boleh tertimpa.
+            .is("komentar", null);
           if (res.error) throw toTaError(res.error);
         }
         return NextResponse.json({ message: `Pendaftaran ditandai ${STATUS_PENDAFTARAN_LABELS[status]}.` });
