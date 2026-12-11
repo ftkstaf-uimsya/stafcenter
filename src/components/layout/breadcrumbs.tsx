@@ -28,6 +28,26 @@ const ROUTE_META: Record<
     group: "SAPRAS",
     label: "Inventaris Aset & Barang",
   },
+  "/sarpras/inventaris-ftk": {
+    group: "SAPRAS",
+    subgroup: "Inventaris FTK",
+    label: "Rekapitulasi",
+  },
+  "/sarpras/inventaris-ftk/ruang-kelas": {
+    group: "SAPRAS",
+    subgroup: "Inventaris FTK",
+    label: "Ruang Kelas",
+  },
+  "/sarpras/inventaris-ftk/log-kondisi": {
+    group: "SAPRAS",
+    subgroup: "Inventaris FTK",
+    label: "Log Kondisi Kelas",
+  },
+  "/sarpras/inventaris-ftk/kantor": {
+    group: "SAPRAS",
+    subgroup: "Inventaris FTK",
+    label: "Kantor FTK",
+  },
   "/sarpras/peminjaman": { group: "SAPRAS", label: "Peminjaman & Reservasi" },
   "/sarpras/pemeliharaan": {
     group: "SAPRAS",
@@ -122,7 +142,7 @@ export function Breadcrumbs() {
             href={defaultHomeHref}
             className="font-medium text-slate-700 hover:text-[#1E3A5F] dark:text-slate-300 dark:hover:text-sky-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] dark:focus-visible:ring-sky-400 rounded px-1 py-0.5"
           >
-            StafCenter
+            FTK UIMSYA
           </Link>
         </li>
         {!isLoginRoute && meta.group ? (

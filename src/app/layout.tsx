@@ -26,7 +26,7 @@ const silkscreen = Silkscreen({
 });
 
 export const metadata: Metadata = {
-  title: "StafCenter | Sistem Administrasi & Sarana Prasarana Kampus",
+  title: "FTK UIMSYA | Sistem Administrasi & Sarana Prasarana Kampus",
   description:
     "Portal operasional terpadu untuk manajemen gedung, ruangan, inventaris aset, sirkulasi peminjaman, pemeliharaan fasilitas, dan barang habis pakai kampus.",
 };

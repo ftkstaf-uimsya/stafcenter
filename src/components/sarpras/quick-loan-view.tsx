@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useSarpras } from "@/lib/supabase/sarpras-context";
 import {
+  formatLoanRooms,
   formatWibDateTime,
   isBookingOverdueDay,
   isBookingVisibleOnQuickDesk,
@@ -143,11 +144,11 @@ export function QuickLoanView() {
     };
 
     window.addEventListener("popstate", handlePopState);
-    window.addEventListener("stafcenter:pinjam-cepat-mode", handleCustomMode);
+    window.addEventListener("ftkuimsya:pinjam-cepat-mode", handleCustomMode);
     return () => {
       window.removeEventListener("popstate", handlePopState);
       window.removeEventListener(
-        "stafcenter:pinjam-cepat-mode",
+        "ftkuimsya:pinjam-cepat-mode",
         handleCustomMode
       );
     };
@@ -406,12 +407,12 @@ export function QuickLoanView() {
         title={
           isAlatMode
             ? "Pinjam Cepat Alat Kantor Staf"
-            : "Pinjam Cepat Ruangan & Alat Portabel"
+            : "Pinjam Cepat Ruangan"
         }
         description={
           isAlatMode
             ? "Catat peminjaman baru di sisi kiri sambil memantau dan memproses pengembalian alat di sisi kanan dalam satu layar loket."
-            : "Ajukan reservasi ruangan atau alat portabel dengan foto bukti di sisi kiri sambil menyetujui, serah terima, dan menerima kembali di sisi kanan."
+            : "Ajukan reservasi ruangan untuk kelas dengan foto bukti di sisi kiri sambil menyetujui, serah terima, dan menerima kembali di sisi kanan."
         }
         actions={
           <>
@@ -497,7 +498,7 @@ export function QuickLoanView() {
             }`}
           >
             <Building2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Ruangan &amp; Alat Portabel</span>
+            <span>Ruangan</span>
             <span
               className={`px-1.5 py-0.5 text-[11px] font-mono rounded ${
                 !isAlatMode
@@ -565,7 +566,7 @@ export function QuickLoanView() {
       {/* MODE 1: ALAT KANTOR STAF */}
       {isAlatMode ? (
         <ResizableSplitPane
-          storageKey="stafcenter_pinjam_cepat_split_v1"
+          storageKey="ftkuimsya_pinjam_cepat_split_v1"
           leftVisibleOnMobile={mobileTab === "form"}
           rightVisibleOnMobile={mobileTab !== "form"}
           left={
@@ -760,12 +761,12 @@ export function QuickLoanView() {
       ) : (
         /* MODE 2: RUANGAN & ALAT PORTABEL (PEMINJAMAN & RESERVASI) */
         <ResizableSplitPane
-          storageKey="stafcenter_pinjam_cepat_split_v1"
+          storageKey="ftkuimsya_pinjam_cepat_split_v1"
           leftVisibleOnMobile={mobileTab === "form"}
           rightVisibleOnMobile={mobileTab !== "form"}
           left={
             <section
-              aria-label="Form Pengajuan Peminjaman Ruangan & Alat"
+              aria-label="Form Pengajuan Peminjaman Ruangan"
               className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto"
             >
               <div className="pb-3 mb-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-2">
@@ -775,7 +776,7 @@ export function QuickLoanView() {
                       className="w-4 h-4 text-[#1E3A5F] dark:text-sky-400 shrink-0"
                       aria-hidden="true"
                     />
-                    <span>Form Peminjaman Ruangan &amp; Alat</span>
+                    <span>Form Peminjaman Ruangan</span>
                   </h2>
                   <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
                     Deteksi bentrok jadwal otomatis (<em>Conflict Detection</em>)
@@ -1147,22 +1148,21 @@ export function QuickLoanView() {
                   Ruang &amp; Jadwal
                 </dt>
                 <dd className="mt-0.5 font-mono text-slate-900 dark:text-slate-100">
-                  {(() => {
-                    const rm = rooms.find((r) => r.id === selectedLoan.room_id);
-                    return rm ? `${rm.code} (${rm.name})` : "Ruang Reguler";
-                  })()}{" "}
+                  {formatLoanRooms(selectedLoan, rooms) || "Ruang Reguler"}{" "}
                   • {selectedLoan.loan_date} ({selectedLoan.borrow_time}-
                   {selectedLoan.expected_return_time})
                 </dd>
               </div>
-              <div>
-                <dt className="text-slate-600 dark:text-slate-400">
-                  Mata Kuliah / Keperluan
-                </dt>
-                <dd className="mt-0.5 text-slate-900 dark:text-slate-100">
-                  {selectedLoan.course_name || "-"}
-                </dd>
-              </div>
+              {selectedLoan.course_name ? (
+                <div>
+                  <dt className="text-slate-600 dark:text-slate-400">
+                    Mata Kuliah / Keperluan
+                  </dt>
+                  <dd className="mt-0.5 text-slate-900 dark:text-slate-100">
+                    {selectedLoan.course_name}
+                  </dd>
+                </div>
+              ) : null}
               <div className="sm:col-span-2">
                 <dt className="flex flex-wrap items-center justify-between gap-2 text-slate-600 dark:text-slate-400">
                   <span>Barang Dipinjam</span>

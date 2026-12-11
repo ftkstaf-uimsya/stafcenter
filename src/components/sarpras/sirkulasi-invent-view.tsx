@@ -66,6 +66,7 @@ import { QuickLoanForm } from "@/components/sarpras/quick-loan-form";
 import { MaintenanceReportModal } from "@/components/sarpras/maintenance-report-modal";
 import { ReplaceLoanItemModal } from "@/components/sarpras/replace-loan-item-modal";
 import {
+  formatLoanRooms,
   formatWibDateTime,
   isLoanVisibleOnDailyDesk,
   useTodayWibIso,
@@ -491,9 +492,8 @@ export function SirkulasiInventView() {
         }
 
         if (!q) return true;
-        const room = rooms.find((r) => r.id === l.room_id);
         return matchesFlexibleQuery(
-          `${l.loan_code} ${l.class_code} ${l.prodi} ${l.dpm_name} ${l.borrower_name} ${l.kit_items_label} ${l.course_name || ""} ${l.handed_by_staff || ""} ${l.received_by_staff || ""} ${room ? `${room.code} ${room.name}` : ""}`,
+          `${l.loan_code} ${l.class_code} ${l.prodi} ${l.dpm_name} ${l.borrower_name} ${l.kit_items_label} ${l.course_name || ""} ${l.handed_by_staff || ""} ${l.received_by_staff || ""} ${formatLoanRooms(l, rooms)}`,
           q
         );
       })
@@ -842,7 +842,7 @@ export function SirkulasiInventView() {
       meta: linkedRoom
         ? `${item.storage_tray} (${linkedRoom.code})`
         : item.storage_tray,
-      headerTag: "ALAT KANTOR STAF • STAFCENTER",
+      headerTag: "ALAT KANTOR STAF • FTK UIMSYA",
     };
   };
 
@@ -1113,11 +1113,10 @@ export function SirkulasiInventView() {
       key: "room_schedule",
       header: "Ruang & Jam Kuliah",
       render: (row) => {
-        const room = rooms.find((r) => r.id === row.room_id);
         return (
           <div className="text-xs space-y-1">
             <p className="font-mono font-bold text-slate-900 dark:text-slate-100">
-              {room ? `${room.code} (${room.name})` : "Ruang Kelas Reguler"}
+              {formatLoanRooms(row, rooms) || "Ruang Kelas Reguler"}
             </p>
             {row.course_name ? (
               <p className="text-slate-700 dark:text-slate-300">
@@ -1350,7 +1349,6 @@ export function SirkulasiInventView() {
         "Tautan Foto Bukti",
       ];
       const rows = historyFilteredLoans.map((loan) => {
-        const room = rooms.find((r) => r.id === loan.room_id);
         const photos = loanPhotosById.get(loan.id) || [];
         return [
           loan.loan_code,
@@ -1363,7 +1361,7 @@ export function SirkulasiInventView() {
           loan.dpm_name,
           loan.borrower_name,
           loan.borrower_phone,
-          room ? `${room.code} (${room.name})` : "Ruang Kelas Reguler",
+          formatLoanRooms(loan, rooms) || "Ruang Kelas Reguler",
           loan.course_name || "-",
           loan.kit_item_ids.length,
           loan.kit_items_label,
@@ -1475,7 +1473,6 @@ export function SirkulasiInventView() {
       key: "items_room",
       header: "Barang & Ruang Kuliah",
       render: (row) => {
-        const room = rooms.find((r) => r.id === row.room_id);
         return (
           <div className="space-y-1 text-xs max-w-md">
             <p className="font-semibold text-slate-900 dark:text-slate-100 leading-relaxed">
@@ -1483,7 +1480,7 @@ export function SirkulasiInventView() {
             </p>
             <p className="text-slate-600 dark:text-slate-400">
               <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
-                {room ? `${room.code} (${room.name})` : "Ruang Kelas Reguler"}
+                {formatLoanRooms(row, rooms) || "Ruang Kelas Reguler"}
               </span>
               {row.course_name ? ` • ${row.course_name}` : ""}
             </p>

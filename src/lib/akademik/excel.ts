@@ -43,7 +43,7 @@ const COLUMN_WIDTHS: Record<JadwalHeader, number> = {
 };
 
 const GUIDE_LINES: string[] = [
-  "Petunjuk Pengisian Impor Jadwal Kuliah StafCenter",
+  "Petunjuk Pengisian Impor Jadwal Kuliah FTK UIMSYA",
   "",
   "1. Isi lembar 'Jadwal', satu baris untuk satu sesi (atau satu slot 40 menit; slot berurutan digabung otomatis).",
   `2. Prodi: kode prodi (${PRODI_ENUM_LIST.join(", ")}).`,
@@ -76,7 +76,7 @@ export interface JadwalSheetRow {
 /** Templat kosong (rows = []) atau berkas berisi data siap periksa. */
 export async function buildJadwalWorkbookBuffer(rows: JadwalSheetRow[] = []): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "StafCenter Akademik";
+  workbook.creator = "FTK UIMSYA Akademik";
   workbook.created = new Date();
 
   const sheet = workbook.addWorksheet(JADWAL_SHEET_NAME, {

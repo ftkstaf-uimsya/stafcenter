@@ -139,7 +139,7 @@ export function AkunView() {
   }
 
   if (uiSimState === "loading" || loadingAccounts) {
-    return <LoadingStateView message="Memuat daftar akun operator StafCenter..." />;
+    return <LoadingStateView message="Memuat daftar akun operator FTK UIMSYA..." />;
   }
 
   if (uiSimState === "error" || fetchError) {
@@ -474,7 +474,7 @@ export function AkunView() {
     <div className="space-y-6">
       <PageHeader
         icon={Users}
-        title="Manajemen Akun Staf StafCenter"
+        title="Manajemen Akun Staf FTK UIMSYA"
         description="Tambah, ubah peran, atur ulang kata sandi, nonaktifkan, atau hapus akun operator kampus melalui hak akses Master Admin."
         actions={
           <>

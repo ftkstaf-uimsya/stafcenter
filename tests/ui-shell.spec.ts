@@ -22,8 +22,8 @@ test.describe("Shell & Pola Halaman (Redesign Phase 10)", () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
       if (!sessionStorage.getItem("ui-shell-spec")) {
-        localStorage.removeItem("stafcenter.sidebar.closedSections");
-        localStorage.removeItem("stafcenter.sidebar.collapsed");
+        localStorage.removeItem("ftkuimsya.sidebar.closedSections");
+        localStorage.removeItem("ftkuimsya.sidebar.collapsed");
         sessionStorage.setItem("ui-shell-spec", "1");
       }
     });
@@ -56,7 +56,7 @@ test.describe("Shell & Pola Halaman (Redesign Phase 10)", () => {
   test("Grup sidebar bisa dilipat dan statusnya diingat", async ({ page }) => {
     await openPage(page, "/sarpras/referensi");
     const sidebar = page.getByRole("complementary", {
-      name: "Navigasi Utama StafCenter",
+      name: "Navigasi Utama FTK UIMSYA",
     });
     const groupToggle = sidebar.getByRole("button", { name: /^Tugas Akhir/ });
     test.skip(

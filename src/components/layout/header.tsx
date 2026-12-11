@@ -33,7 +33,7 @@ export function Header({ onOpenMobileMenu }: HeaderProps) {
               <Building2 className="w-5 h-5" aria-hidden="true" />
             </span>
             <span className="truncate text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
-              StafCenter
+              FTK UIMSYA
             </span>
           </Link>
         </div>

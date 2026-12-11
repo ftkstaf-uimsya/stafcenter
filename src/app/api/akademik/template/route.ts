@@ -12,7 +12,7 @@ export async function GET() {
       status: 200,
       headers: {
         "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "Content-Disposition": 'attachment; filename="Template_Impor_Jadwal_Kuliah_StafCenter.xlsx"',
+        "Content-Disposition": 'attachment; filename="Template_Impor_Jadwal_Kuliah_FTK_UIMSYA.xlsx"',
         "Cache-Control": "no-store",
       },
     });

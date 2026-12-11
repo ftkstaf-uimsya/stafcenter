@@ -136,7 +136,7 @@ export function MejaKerjaView() {
             </span>
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-400">
-            Ruang produktivitas personal &amp; sinkronisasi agenda harian StafCenter.
+            Ruang produktivitas personal &amp; sinkronisasi agenda harian FTK UIMSYA.
           </p>
         </div>
 

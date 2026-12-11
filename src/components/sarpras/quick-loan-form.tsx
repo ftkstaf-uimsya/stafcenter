@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useSarpras } from "@/lib/supabase/sarpras-context";
 import {
+  formatClassOptionLabel,
   getCurrentWibTimeHHMM,
   getDefaultExpectedReturnTimeWib,
   getTodayWibIso,
@@ -75,7 +76,6 @@ export function QuickLoanForm({
     officeKitLoans,
     academicClasses,
     rooms,
-    courses,
     checkoutOfficeKitLoan,
     uploadEntityFile,
   } = useSarpras();
@@ -85,23 +85,12 @@ export function QuickLoanForm({
     [academicClasses]
   );
 
-  const firstClass = activeClasses[0] || null;
-
-  const [selectedClassId, setSelectedClassId] = useState(
-    () => firstClass?.id || ""
-  );
-  const [borrowerType, setBorrowerType] = useState<"dpm" | "representative">(
-    "representative"
-  );
+  // Kelas sengaja kosong di awal: kolom berikutnya baru muncul setelah kelas dipilih.
+  const [selectedClassId, setSelectedClassId] = useState("");
   const [borrowerName, setBorrowerName] = useState("");
-  const [borrowerPhone, setBorrowerPhone] = useState(
-    () => firstClass?.dpm_phone || ""
-  );
+  const [borrowerPhone, setBorrowerPhone] = useState("");
   const [showWhatsappInput, setShowWhatsappInput] = useState(false);
-  const [roomId, setRoomId] = useState(
-    () => firstClass?.default_room_id || rooms[0]?.id || ""
-  );
-  const [courseName, setCourseName] = useState("");
+  const [roomIds, setRoomIds] = useState<string[]>([]);
   const [selectedKitIds, setSelectedKitIds] = useState<string[]>(() =>
     preselectedKitId ? [preselectedKitId] : []
   );
@@ -124,16 +113,6 @@ export function QuickLoanForm({
   const [sessionModalOpen, setSessionModalOpen] = useState(false);
   const [customReturnTime, setCustomReturnTime] = useState("15:00");
   const galleryPhotoInputRef = useRef<HTMLInputElement>(null);
-
-  // Sinkronkan pilihan awal kelas setelah data Supabase selesai dimuat
-  useEffect(() => {
-    if (!selectedClassId && activeClasses.length > 0) {
-      const first = activeClasses[0];
-      setSelectedClassId(first.id);
-      setBorrowerPhone((prev) => prev || first.dpm_phone || "");
-      setRoomId((prev) => prev || first.default_room_id || rooms[0]?.id || "");
-    }
-  }, [activeClasses, rooms, selectedClassId]);
 
   useEffect(() => {
     if (preselectedKitId) {
@@ -181,15 +160,12 @@ export function QuickLoanForm({
 
   const resetFormFields = useCallback(
     (keepSuccessNotice = false) => {
-      const cls = activeClasses[0] || null;
-      setSelectedClassId(cls?.id || "");
-      setBorrowerType("representative");
+      setSelectedClassId("");
       setBorrowerName("");
-      setBorrowerPhone(cls?.dpm_phone || "");
+      setBorrowerPhone("");
       setShowWhatsappInput(false);
       setSessionModalOpen(false);
-      setRoomId(cls?.default_room_id || rooms[0]?.id || "");
-      setCourseName("");
+      setRoomIds([]);
       setSelectedKitIds([]);
       setCheckoutError("");
       if (!keepSuccessNotice) {
@@ -201,7 +177,7 @@ export function QuickLoanForm({
       setCheckoutPhotoFile(null);
       setCheckoutPhotoPreview(null);
     },
-    [activeClasses, rooms]
+    []
   );
 
   const handlePickCheckoutPhoto = (file: File | null) => {
@@ -226,13 +202,17 @@ export function QuickLoanForm({
     setSelectedClassId(clsId);
     const cls = academicClasses.find((c) => c.id === clsId);
     if (!cls) return;
-    if (borrowerType === "dpm") {
-      setBorrowerName(`${cls.dpm_name} (DPM)`);
-    }
     setBorrowerPhone(cls.dpm_phone || "");
-    if (cls.default_room_id) {
-      setRoomId(cls.default_room_id);
-    }
+    setRoomIds(cls.default_room_id ? [cls.default_room_id] : []);
+  };
+
+  const handleAddRoom = (id: string) => {
+    if (!id) return;
+    setRoomIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+  };
+
+  const handleRemoveRoom = (id: string) => {
+    setRoomIds((prev) => prev.filter((roomId) => roomId !== id));
   };
 
   const handleToggleKitSelection = (id: string) => {
@@ -365,10 +345,7 @@ export function QuickLoanForm({
         return;
       }
 
-      const finalBorrowerName =
-        borrowerType === "dpm"
-          ? `${selectedClassObj.dpm_name} (DPM)`
-          : borrowerName.trim();
+      const finalBorrowerName = borrowerName.trim();
 
       if (!finalBorrowerName) {
         setSessionModalOpen(false);
@@ -394,8 +371,8 @@ export function QuickLoanForm({
         borrower_name: finalBorrowerName,
         borrower_phone:
           borrowerPhone.trim() || selectedClassObj.dpm_phone || "-",
-        room_id: roomId || null,
-        course_name: courseName.trim(),
+        room_id: roomIds[0] || null,
+        room_ids: roomIds,
         kit_item_ids: selectedKitIds,
         loan_date: nowDateWib,
         borrow_time: nowTimeWib,
@@ -435,14 +412,12 @@ export function QuickLoanForm({
     [
       borrowerName,
       borrowerPhone,
-      borrowerType,
       checkoutOfficeKitLoan,
       checkoutPhotoFile,
-      courseName,
       mode,
       onSuccess,
       resetFormFields,
-      roomId,
+      roomIds,
       selectedClassObj,
       selectedKitIds,
       submittingCheckout,
@@ -491,10 +466,7 @@ export function QuickLoanForm({
       return;
     }
 
-    const finalBorrowerName =
-      borrowerType === "dpm"
-        ? `${selectedClassObj.dpm_name} (DPM)`
-        : borrowerName.trim();
+    const finalBorrowerName = borrowerName.trim();
 
     if (!finalBorrowerName) {
       setCheckoutError(
@@ -517,6 +489,11 @@ export function QuickLoanForm({
   const hasWhatsappValue = Boolean(
     borrowerPhone.trim() && borrowerPhone.trim() !== "-"
   );
+
+  // Langkah form diturunkan dari isian, bukan state terpisah, agar tidak bisa tidak sinkron.
+  const showNameStep = Boolean(selectedClassObj);
+  const showLoanSteps = showNameStep && borrowerName.trim() !== "";
+  const showSubmitStep = showLoanSteps && selectedKitIds.length > 0;
 
   const nowWibPreview = sessionModalOpen ? getCurrentWibTimeHHMM() : "";
   const nextUpcomingSession = RETURN_SESSION_PRESETS.find(
@@ -559,353 +536,348 @@ export function QuickLoanForm({
           label="Pilih Kelas Mahasiswa (Data Master Kelas & DPM) *"
           value={selectedClassId}
           onChange={(e) => handleClassChange(e.target.value)}
-          options={
+          placeholder={
             activeClasses.length === 0
-              ? [
-                  {
-                    value: "",
-                    label: "Belum ada kelas aktif di Master Kelas",
-                  },
-                ]
-              : activeClasses.map((c) => ({
-                  value: c.id,
-                  label: `${c.class_code} | Prodi ${c.prodi} Angk. '${c.angkatan_year} Bagian ${c.class_section} (DPM: ${c.dpm_name})`,
-                }))
+              ? "Belum ada kelas aktif di Master Kelas"
+              : "Ketik kode kelas atau pilih dari daftar..."
           }
+          options={activeClasses.map((c) => ({
+            value: c.id,
+            label: formatClassOptionLabel(c),
+          }))}
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <Select
-            label="Pengambil di Loket Kantor Staf *"
-            value={borrowerType}
-            onChange={(e) => {
-              const modeVal = e.target.value as "dpm" | "representative";
-              setBorrowerType(modeVal);
-              if (modeVal === "dpm" && selectedClassObj) {
-                setBorrowerName(`${selectedClassObj.dpm_name} (DPM)`);
-                setBorrowerPhone(selectedClassObj.dpm_phone || "");
-              } else {
-                setBorrowerName("");
+        {showNameStep ? (
+          <Input
+            label="Nama Perwakilan Mahasiswa *"
+            placeholder="Ketik nama mahasiswa yang mengambil alat"
+            value={borrowerName}
+            onChange={(e) => setBorrowerName(e.target.value)}
+            autoFocus
+            required
+          />
+        ) : null}
+
+        {showLoanSteps ? (
+          <div className="space-y-2">
+            <Select
+              label="Ruang Perkuliahan (Opsional, bisa lebih dari satu)"
+              value=""
+              onChange={(e) => handleAddRoom(e.target.value)}
+              placeholder={
+                roomIds.length > 0
+                  ? "Tambah ruang lain..."
+                  : "Ketik kode ruang atau pilih dari daftar..."
               }
-            }}
-            options={[
-              {
-                value: "representative",
-                label: "Perwakilan Mahasiswa Kelas",
-              },
-              {
-                value: "dpm",
-                label: "Langsung DPM (Ketua Kelas)",
-              },
-            ]}
-          />
-
-          {borrowerType === "representative" ? (
-            <Input
-              label="Nama Perwakilan Mahasiswa *"
-              placeholder="Ketik nama mahasiswa yang mengambil alat"
-              value={borrowerName}
-              onChange={(e) => setBorrowerName(e.target.value)}
-              required
+              options={rooms
+                .filter((r) => !roomIds.includes(r.id))
+                .map((r) => ({
+                  value: r.id,
+                  label: `${r.code} - ${r.name}`,
+                }))}
             />
-          ) : (
-            <Input
-              label="Nama DPM Pengambil"
-              value={
-                selectedClassObj ? `${selectedClassObj.dpm_name} (DPM)` : ""
-              }
-              readOnly
-            />
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <Select
-            label="Ruang Perkuliahan"
-            value={roomId}
-            onChange={(e) => setRoomId(e.target.value)}
-            options={[
-              { value: "", label: "Pilih ruangan (opsional)" },
-              ...rooms.map((r) => ({
-                value: r.id,
-                label: `${r.code} - ${r.name}`,
-              })),
-            ]}
-          />
-          <Select
-            label="Mata Kuliah / Keperluan"
-            value={courseName}
-            onChange={(e) => setCourseName(e.target.value)}
-            allowCustomValue
-            placeholder="Contoh: Manajemen Mutu"
-            options={courses.map((c) => ({
-              value: c.name,
-              label: `${c.name} (${c.prodi}, Smt ${c.semester})`,
-            }))}
-          />
-        </div>
-
-        <RoomScheduleNotice roomId={roomId} excludeClassId={selectedClassId} />
-
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="block text-sm font-medium text-slate-900 dark:text-slate-100">
-              Pilih Barang Kantor Staf yang Dipinjam * ({selectedKitIds.length}{" "}
-              dipilih)
-            </span>
-            {selectedKitIds.length > 0 ? (
-              <button
-                type="button"
-                onClick={() => setSelectedKitIds([])}
-                className="text-xs font-semibold text-red-700 dark:text-red-400 hover:underline"
+            {roomIds.length > 0 ? (
+              <ul
+                aria-label="Ruang perkuliahan terpilih"
+                className="flex flex-wrap gap-1.5"
               >
-                Kosongkan pilihan
-              </button>
-            ) : null}
-          </div>
-
-          {selectedKitIds.length > 0 ? (
-            <div className="flex flex-wrap gap-1.5 p-2 rounded-md border border-sky-200 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/30">
-              {selectedKitIds.map((kitId) => {
-                const kit = officeKitItems.find((k) => k.id === kitId);
-                if (!kit) return null;
-                return (
-                  <span
-                    key={kit.id}
-                    className="inline-flex items-center gap-1.5 px-2 py-1 rounded text-xs font-semibold bg-white dark:bg-slate-900 border border-[#1E3A5F]/40 dark:border-sky-500/50 text-slate-900 dark:text-slate-100"
-                  >
-                    <span className="font-mono font-bold text-[#1E3A5F] dark:text-sky-400">
-                      {kit.kit_code}
-                    </span>
-                    <span className="max-w-[140px] truncate">{kit.name}</span>
-                    <button
-                      type="button"
-                      onClick={() => handleToggleKitSelection(kit.id)}
-                      aria-label={`Hapus pilihan ${kit.kit_code}`}
-                      className="p-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400"
+                {roomIds.map((id) => {
+                  const room = rooms.find((r) => r.id === id);
+                  if (!room) return null;
+                  return (
+                    <li
+                      key={id}
+                      className="inline-flex items-center gap-1.5 pl-2 pr-1 py-1 rounded-full text-xs font-semibold bg-campus-navySoft border border-campus-navyLine text-slate-900 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100"
                     >
-                      <X className="w-3.5 h-3.5" aria-hidden="true" />
-                    </button>
-                  </span>
-                );
-              })}
-            </div>
-          ) : null}
-
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
-            <div className="sm:col-span-6 relative">
-              <Search
-                className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-                aria-hidden="true"
+                      <span className="font-mono font-bold text-campus-navy dark:text-sky-400">
+                        {room.code}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveRoom(id)}
+                        aria-label={`Hapus ruang ${room.code}`}
+                        className="min-w-[28px] min-h-[28px] inline-flex items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-navy dark:focus-visible:ring-sky-400"
+                      >
+                        <X className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+            {roomIds.map((id) => (
+              <RoomScheduleNotice
+                key={id}
+                roomId={id}
+                excludeClassId={selectedClassId}
               />
-              <input
-                type="text"
-                value={kitPickerSearch}
-                onChange={(e) => {
-                  setKitPickerSearch(e.target.value);
-                  if (scanFeedback) setScanFeedback(null);
-                }}
-                onKeyDown={handlePickerSearchKeyDown}
-                placeholder="Cari kode/nama atau scan barcode + Enter..."
-                aria-label="Cari atau scan kode barang kantor staf"
-                className="min-h-[44px] w-full pl-9 pr-3 py-1.5 text-xs rounded-md border border-slate-400 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] dark:focus-visible:ring-sky-400"
-              />
-            </div>
-
-            <div className="sm:col-span-3">
-              <select
-                value={kitPickerCategory}
-                onChange={(e) => setKitPickerCategory(e.target.value)}
-                aria-label="Filter kategori barang"
-                className="min-h-[44px] w-full px-2.5 py-1.5 text-xs font-medium rounded-md border border-slate-400 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] dark:focus-visible:ring-sky-400"
-              >
-                <option value="ALL">Semua Kategori</option>
-                {OFFICE_KIT_CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="sm:col-span-3">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="w-full"
-                onClick={() => setScannerModalOpen(true)}
-              >
-                <ScanLine className="w-4 h-4" aria-hidden="true" />
-                <span>Scan Kamera</span>
-              </Button>
-            </div>
+            ))}
           </div>
+        ) : null}
 
-          {scanFeedback ? (
-            <div
-              role="status"
-              className={`p-2.5 rounded-md border text-xs font-semibold flex items-center justify-between gap-2 ${
-                scanFeedback.tone === "success"
-                  ? "border-emerald-600 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:border-emerald-500 dark:text-emerald-200"
-                  : scanFeedback.tone === "warning"
-                  ? "border-sky-600 bg-sky-50 text-sky-900 dark:bg-sky-950/60 dark:border-sky-500 dark:text-sky-200"
-                  : "border-amber-600 bg-amber-50 text-amber-900 dark:bg-amber-950/60 dark:border-amber-500 dark:text-amber-200"
-              }`}
-            >
-              <span>{scanFeedback.text}</span>
-              <button
-                type="button"
-                onClick={() => setScanFeedback(null)}
-                aria-label="Tutup pesan scan"
-                className="p-0.5 rounded hover:bg-black/10 dark:hover:bg-white/10"
-              >
-                <X className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
+        {showLoanSteps ? (
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="block text-sm font-medium text-slate-900 dark:text-slate-100">
+                Pilih Barang Kantor Staf yang Dipinjam * ({selectedKitIds.length}{" "}
+                dipilih)
+              </span>
+              {selectedKitIds.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => setSelectedKitIds([])}
+                  className="text-xs font-semibold text-red-700 dark:text-red-400 hover:underline"
+                >
+                  Kosongkan pilihan
+                </button>
+              ) : null}
             </div>
-          ) : null}
 
-          {availableKitItems.length === 0 ? (
-            <p className="p-3 rounded-md border border-dashed border-amber-500 bg-amber-50 dark:bg-amber-950/30 text-xs text-amber-900 dark:text-amber-200">
-              Seluruh Kabel HDMI, Stop Kontak, dan Remote TV di kantor staf
-              sedang dipinjam atau dalam perbaikan.
-            </p>
-          ) : pickerFilteredKitItems.length === 0 ? (
-            <div className="p-3 rounded-md border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-600 dark:text-slate-400 space-y-1.5">
-              <p>
-                Tidak ada barang tersedia yang cocok dengan pencarian atau filter
-                kategori.
+            {selectedKitIds.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5 p-2 rounded-md border border-sky-200 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/30">
+                {selectedKitIds.map((kitId) => {
+                  const kit = officeKitItems.find((k) => k.id === kitId);
+                  if (!kit) return null;
+                  return (
+                    <span
+                      key={kit.id}
+                      className="inline-flex items-center gap-1.5 px-2 py-1 rounded text-xs font-semibold bg-white dark:bg-slate-900 border border-[#1E3A5F]/40 dark:border-sky-500/50 text-slate-900 dark:text-slate-100"
+                    >
+                      <span className="font-mono font-bold text-[#1E3A5F] dark:text-sky-400">
+                        {kit.kit_code}
+                      </span>
+                      <span className="max-w-[140px] truncate">{kit.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleKitSelection(kit.id)}
+                        aria-label={`Hapus pilihan ${kit.kit_code}`}
+                        className="p-0.5 rounded hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400"
+                      >
+                        <X className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                    </span>
+                  );
+                })}
+              </div>
+            ) : null}
+
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+              <div className="sm:col-span-6 relative">
+                <Search
+                  className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  type="text"
+                  value={kitPickerSearch}
+                  onChange={(e) => {
+                    setKitPickerSearch(e.target.value);
+                    if (scanFeedback) setScanFeedback(null);
+                  }}
+                  onKeyDown={handlePickerSearchKeyDown}
+                  placeholder="Cari kode/nama atau scan barcode + Enter..."
+                  aria-label="Cari atau scan kode barang kantor staf"
+                  className="min-h-[44px] w-full pl-9 pr-3 py-1.5 text-xs rounded-md border border-slate-400 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] dark:focus-visible:ring-sky-400"
+                />
+              </div>
+
+              <div className="sm:col-span-3">
+                <select
+                  value={kitPickerCategory}
+                  onChange={(e) => setKitPickerCategory(e.target.value)}
+                  aria-label="Filter kategori barang"
+                  className="min-h-[44px] w-full px-2.5 py-1.5 text-xs font-medium rounded-md border border-slate-400 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E3A5F] dark:focus-visible:ring-sky-400"
+                >
+                  <option value="ALL">Semua Kategori</option>
+                  {OFFICE_KIT_CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="sm:col-span-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                  onClick={() => setScannerModalOpen(true)}
+                >
+                  <ScanLine className="w-4 h-4" aria-hidden="true" />
+                  <span>Scan Kamera</span>
+                </Button>
+              </div>
+            </div>
+
+            {scanFeedback ? (
+              <div
+                role="status"
+                className={`p-2.5 rounded-md border text-xs font-semibold flex items-center justify-between gap-2 ${
+                  scanFeedback.tone === "success"
+                    ? "border-emerald-600 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:border-emerald-500 dark:text-emerald-200"
+                    : scanFeedback.tone === "warning"
+                    ? "border-sky-600 bg-sky-50 text-sky-900 dark:bg-sky-950/60 dark:border-sky-500 dark:text-sky-200"
+                    : "border-amber-600 bg-amber-50 text-amber-900 dark:bg-amber-950/60 dark:border-amber-500 dark:text-amber-200"
+                }`}
+              >
+                <span>{scanFeedback.text}</span>
+                <button
+                  type="button"
+                  onClick={() => setScanFeedback(null)}
+                  aria-label="Tutup pesan scan"
+                  className="p-0.5 rounded hover:bg-black/10 dark:hover:bg-white/10"
+                >
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            ) : null}
+
+            {availableKitItems.length === 0 ? (
+              <p className="p-3 rounded-md border border-dashed border-amber-500 bg-amber-50 dark:bg-amber-950/30 text-xs text-amber-900 dark:text-amber-200">
+                Seluruh Kabel HDMI, Stop Kontak, dan Remote TV di kantor staf
+                sedang dipinjam atau dalam perbaikan.
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setKitPickerSearch("");
-                  setKitPickerCategory("ALL");
-                }}
-                className="font-bold text-[#1E3A5F] dark:text-sky-400 hover:underline"
+            ) : pickerFilteredKitItems.length === 0 ? (
+              <div className="p-3 rounded-md border border-dashed border-slate-300 dark:border-slate-700 text-center text-xs text-slate-600 dark:text-slate-400 space-y-1.5">
+                <p>
+                  Tidak ada barang tersedia yang cocok dengan pencarian atau filter
+                  kategori.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setKitPickerSearch("");
+                    setKitPickerCategory("ALL");
+                  }}
+                  className="font-bold text-[#1E3A5F] dark:text-sky-400 hover:underline"
+                >
+                  Reset pencarian barang
+                </button>
+              </div>
+            ) : (
+              <div
+                className={`grid grid-cols-1 sm:grid-cols-2 gap-2 overflow-y-auto p-1 ${
+                  mode === "inline" ? "max-h-56" : "max-h-52"
+                }`}
               >
-                Reset pencarian barang
-              </button>
-            </div>
-          ) : (
-            <div
-              className={`grid grid-cols-1 sm:grid-cols-2 gap-2 overflow-y-auto p-1 ${
-                mode === "inline" ? "max-h-56" : "max-h-52"
-              }`}
-            >
-              {pickerFilteredKitItems.map((item) => {
-                const checked = selectedKitIds.includes(item.id);
-                return (
-                  <label
-                    key={item.id}
-                    className={`min-h-[44px] flex items-start gap-2.5 p-2.5 rounded-md border cursor-pointer text-xs transition-colors ${
-                      checked
-                        ? "border-[#1E3A5F] bg-sky-50/70 dark:border-sky-400 dark:bg-sky-950/40"
-                        : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800"
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => handleToggleKitSelection(item.id)}
-                      className="mt-0.5 w-4 h-4 accent-[#1E3A5F]"
-                    />
-                    <span className="min-w-0">
-                      <span className="flex items-center gap-1.5">
-                        <strong className="font-mono text-slate-900 dark:text-slate-100">
-                          {item.kit_code}
-                        </strong>
-                        <span className="text-[11px] font-semibold text-[#1E3A5F] dark:text-sky-400">
-                          ({item.category})
+                {pickerFilteredKitItems.map((item) => {
+                  const checked = selectedKitIds.includes(item.id);
+                  return (
+                    <label
+                      key={item.id}
+                      className={`min-h-[44px] flex items-start gap-2.5 p-2.5 rounded-md border cursor-pointer text-xs transition-colors ${
+                        checked
+                          ? "border-[#1E3A5F] bg-sky-50/70 dark:border-sky-400 dark:bg-sky-950/40"
+                          : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => handleToggleKitSelection(item.id)}
+                        className="mt-0.5 w-4 h-4 accent-[#1E3A5F]"
+                      />
+                      <span className="min-w-0">
+                        <span className="flex items-center gap-1.5">
+                          <strong className="font-mono text-slate-900 dark:text-slate-100">
+                            {item.kit_code}
+                          </strong>
+                          <span className="text-[11px] font-semibold text-[#1E3A5F] dark:text-sky-400">
+                            ({item.category})
+                          </span>
+                        </span>
+                        <span className="block font-medium text-slate-800 dark:text-slate-200 truncate">
+                          {item.name}
                         </span>
                       </span>
-                      <span className="block font-medium text-slate-800 dark:text-slate-200 truncate">
-                        {item.name}
-                      </span>
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-          )}
-        </div>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        ) : null}
 
         {/* Input Foto Bukti Serah Terima (Opsional) */}
-        <div className="p-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/60 space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                Foto Bukti Peminjaman (Opsional)
-              </p>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                Dokumentasi barang &amp; pengambil di loket (JPG/PNG/WEBP,
-                otomatis dikompres).
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <input
-                ref={galleryPhotoInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => {
-                  handlePickCheckoutPhoto(e.target.files?.[0] || null);
-                  e.target.value = "";
-                }}
-              />
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => galleryPhotoInputRef.current?.click()}
-              >
-                <ImagePlus className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Pilih Foto</span>
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setCameraPhotoModalOpen(true)}
-              >
-                <Camera className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Ambil Foto</span>
-              </Button>
-            </div>
-          </div>
-
-          {checkoutPhotoPreview && checkoutPhotoFile ? (
-            <div className="flex items-center gap-3 p-2 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={checkoutPhotoPreview}
-                alt="Pratinjau foto peminjaman"
-                className="w-16 h-16 rounded object-cover border border-slate-200 dark:border-slate-700 shrink-0"
-              />
-              <div className="min-w-0 flex-1 text-xs">
-                <p className="font-semibold text-slate-900 dark:text-slate-100 truncate">
-                  {checkoutPhotoFile.name}
+        {showSubmitStep ? (
+          <div className="p-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/60 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                  Foto Bukti Peminjaman (Opsional)
                 </p>
-                <p className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
-                  {Math.max(1, Math.round(checkoutPhotoFile.size / 1024))} KB
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                  Dokumentasi barang &amp; pengambil di loket (JPG/PNG/WEBP,
+                  otomatis dikompres).
                 </p>
               </div>
-              <Button
-                type="button"
-                variant="danger"
-                size="sm"
-                onClick={handleClearCheckoutPhoto}
-                aria-label="Hapus foto peminjaman"
-              >
-                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Hapus</span>
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  ref={galleryPhotoInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    handlePickCheckoutPhoto(e.target.files?.[0] || null);
+                    e.target.value = "";
+                  }}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => galleryPhotoInputRef.current?.click()}
+                >
+                  <ImagePlus className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Pilih Foto</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setCameraPhotoModalOpen(true)}
+                >
+                  <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Ambil Foto</span>
+                </Button>
+              </div>
             </div>
-          ) : null}
-        </div>
+
+            {checkoutPhotoPreview && checkoutPhotoFile ? (
+              <div className="flex items-center gap-3 p-2 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={checkoutPhotoPreview}
+                  alt="Pratinjau foto peminjaman"
+                  className="w-16 h-16 rounded object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                />
+                <div className="min-w-0 flex-1 text-xs">
+                  <p className="font-semibold text-slate-900 dark:text-slate-100 truncate">
+                    {checkoutPhotoFile.name}
+                  </p>
+                  <p className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
+                    {Math.max(1, Math.round(checkoutPhotoFile.size / 1024))} KB
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="danger"
+                  size="sm"
+                  onClick={handleClearCheckoutPhoto}
+                  aria-label="Hapus foto peminjaman"
+                >
+                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Hapus</span>
+                </Button>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
 
         {/* Kolom WA Tersembunyi (Dibuka saat klik tombol WA) */}
-        {showWhatsappInput ? (
+        {showNameStep && showWhatsappInput ? (
           <div className="p-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/60">
             <Input
               label="Nomor WhatsApp / Telepon Aktif (Opsional)"
@@ -917,26 +889,28 @@ export function QuickLoanForm({
         ) : null}
 
         <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
-          <Button
-            type="button"
-            variant="outline"
-            aria-expanded={showWhatsappInput}
-            aria-label={
-              hasWhatsappValue
-                ? "WA (Nomor WhatsApp sudah terisi)"
-                : "WA (Tampilkan kolom nomor WhatsApp)"
-            }
-            onClick={() => setShowWhatsappInput((prev) => !prev)}
-          >
-            <Phone className="w-4 h-4" aria-hidden="true" />
-            <span>WA</span>
-            {hasWhatsappValue ? (
-              <span
-                aria-hidden="true"
-                className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400"
-              />
-            ) : null}
-          </Button>
+          {showNameStep ? (
+            <Button
+              type="button"
+              variant="outline"
+              aria-expanded={showWhatsappInput}
+              aria-label={
+                hasWhatsappValue
+                  ? "WA (Nomor WhatsApp sudah terisi)"
+                  : "WA (Tampilkan kolom nomor WhatsApp)"
+              }
+              onClick={() => setShowWhatsappInput((prev) => !prev)}
+            >
+              <Phone className="w-4 h-4" aria-hidden="true" />
+              <span>WA</span>
+              {hasWhatsappValue ? (
+                <span
+                  aria-hidden="true"
+                  className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400"
+                />
+              ) : null}
+            </Button>
+          ) : null}
 
           {mode === "modal" && onCancel ? (
             <Button
@@ -958,14 +932,20 @@ export function QuickLoanForm({
               <span>Reset Form</span>
             </Button>
           )}
-          <Button type="submit" variant="primary" disabled={submittingCheckout}>
-            <PackageCheck className="w-4 h-4" aria-hidden="true" />
-            <span>
-              {submittingCheckout
-                ? "Menyimpan & Mengunggah Foto..."
-                : "Serahkan Alat ke Kelas"}
-            </span>
-          </Button>
+          {showSubmitStep ? (
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={submittingCheckout}
+            >
+              <PackageCheck className="w-4 h-4" aria-hidden="true" />
+              <span>
+                {submittingCheckout
+                  ? "Menyimpan & Mengunggah Foto..."
+                  : "Serahkan Alat ke Kelas"}
+              </span>
+            </Button>
+          ) : null}
         </div>
       </form>
 

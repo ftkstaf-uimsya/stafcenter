@@ -60,7 +60,7 @@ export async function buildAssetImportTemplateBuffer(
   fundingSources: FundingSourceRef[] = []
 ): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "StafCenter Sarpras";
+  workbook.creator = "FTK UIMSYA Sarpras";
   workbook.created = new Date();
 
   const importSheet = workbook.addWorksheet(SHEET_IMPORT, {
@@ -426,7 +426,7 @@ export async function parseAssetImportWorkbook(
   if (missingHeaders.length > 0) {
     return {
       ok: false,
-      error: `Header kolom tidak sesuai template StafCenter. Kolom berikut tidak ditemukan pada baris 1: ${missingHeaders.join(", ")}.`,
+      error: `Header kolom tidak sesuai template FTK UIMSYA. Kolom berikut tidak ditemukan pada baris 1: ${missingHeaders.join(", ")}.`,
       totalRows: 0,
       validCount: 0,
       errorCount: 0,

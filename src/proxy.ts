@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const SESSION_COOKIE_NAME = "stafcenter_session";
+const SESSION_COOKIE_NAME = "ftkuimsya_session";
 const MUTATING_METHODS = new Set(["POST", "PATCH", "PUT", "DELETE"]);
 
 function isLiveSupabaseConfigured(): boolean {

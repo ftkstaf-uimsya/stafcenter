@@ -22,7 +22,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const TEMPLATE_FILENAME = "Template_Import_Inventaris_StafCenter.xlsx";
+const TEMPLATE_FILENAME = "Template_Import_Inventaris_FTK_UIMSYA.xlsx";
 
 async function resolveReferencesForTemplate(clientData?: {
   rooms?: RoomLookupRef[];

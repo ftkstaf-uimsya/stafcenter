@@ -37,7 +37,7 @@ export function ResizableSplitPane({
   right,
   leftVisibleOnMobile,
   rightVisibleOnMobile,
-  storageKey = "stafcenter_pinjam_cepat_split_v1",
+  storageKey = "ftkuimsya_pinjam_cepat_split_v1",
   defaultLeftPercent = 42,
   minLeftPercent = 30,
   maxLeftPercent = 65,

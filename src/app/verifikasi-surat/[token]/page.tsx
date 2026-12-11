@@ -7,7 +7,7 @@ import type { PublicSuratVerification } from "@/types/persuratan";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Verifikasi Surat | StafCenter",
+  title: "Verifikasi Surat | FTK UIMSYA",
   robots: { index: false, follow: false },
 };
 
@@ -17,7 +17,7 @@ const STATUS_VIEW: Record<
 > = {
   sah: {
     title: "Surat Sah",
-    description: "Surat ini tercatat dan disetujui secara elektronik di sistem StafCenter.",
+    description: "Surat ini tercatat dan disetujui secara elektronik di sistem FTK UIMSYA.",
     tone: "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200",
     icon: ShieldCheck,
   },
@@ -82,7 +82,7 @@ export default async function VerifikasiSuratPage({
           </div>
           <div>
             <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-              STAFCENTER • VERIFIKASI SURAT
+              FTK UIMSYA • VERIFIKASI SURAT
             </p>
             <h1 className="text-sm font-bold text-slate-900 dark:text-slate-100">
               Pemeriksaan Keaslian Surat Elektronik
@@ -103,7 +103,7 @@ export default async function VerifikasiSuratPage({
 
         <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
           Tanda tangan pada surat ini berupa QR tanda tangan elektronik tidak tersertifikasi yang
-          diverifikasi oleh sistem StafCenter fakultas. Cocokkan nomor, tanggal, dan perihal di
+          diverifikasi oleh sistem FTK UIMSYA fakultas. Cocokkan nomor, tanggal, dan perihal di
           halaman ini dengan surat yang Anda pegang.
         </p>
       </div>

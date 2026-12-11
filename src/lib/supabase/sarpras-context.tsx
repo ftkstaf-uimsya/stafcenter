@@ -91,8 +91,8 @@ import {
   TODAY_ISO,
 } from "@/lib/supabase/seed-data";
 
-const STORAGE_KEY = "stafcenter_sarpras_v2";
-const THEME_KEY = "stafcenter_theme_v1";
+const STORAGE_KEY = "ftkuimsya_sarpras_v2";
+const THEME_KEY = "ftkuimsya_theme_v1";
 
 export function normalizeAngkatanYear(input: string): string {
   const digits = input.replace(/\D/g, "");
@@ -374,6 +374,7 @@ interface SarprasContextValue {
     borrower_name: string;
     borrower_phone: string;
     room_id?: string | null;
+    room_ids?: string[];
     course_name?: string;
     kit_item_ids: string[];
     loan_date: string;
@@ -806,6 +807,7 @@ export function SarprasProvider({ children }: { children: React.ReactNode }) {
             kit_item_ids: Array.isArray(item.kit_item_ids)
               ? item.kit_item_ids
               : [],
+            room_ids: Array.isArray(item.room_ids) ? item.room_ids : [],
             borrow_time: normalizeTimeHHMM(item.borrow_time),
             expected_return_time: normalizeTimeHHMM(item.expected_return_time),
             return_condition_notes: item.return_condition_notes || "",
@@ -1030,7 +1032,7 @@ export function SarprasProvider({ children }: { children: React.ReactNode }) {
     notify(
       "info",
       "Keluar dari Sesi Staf",
-      "Sesi telah diakhiri. Masuk kembali untuk mengakses modul StafCenter."
+      "Sesi telah diakhiri. Masuk kembali untuk mengakses modul FTK UIMSYA."
     );
   }, [clearOperationalData, notify]);
 
@@ -4750,6 +4752,7 @@ export function SarprasProvider({ children }: { children: React.ReactNode }) {
       borrower_name: string;
       borrower_phone: string;
       room_id?: string | null;
+      room_ids?: string[];
       course_name?: string;
       kit_item_ids: string[];
       loan_date: string;
@@ -4807,7 +4810,8 @@ export function SarprasProvider({ children }: { children: React.ReactNode }) {
         dpm_name: payload.dpm_name,
         borrower_name: payload.borrower_name.trim(),
         borrower_phone: payload.borrower_phone.trim() || "-",
-        room_id: payload.room_id || null,
+        room_id: payload.room_ids?.[0] || payload.room_id || null,
+        room_ids: payload.room_ids || (payload.room_id ? [payload.room_id] : []),
         course_name: payload.course_name?.trim() || "",
         kit_item_ids: selectedItems.map((i) => i.id),
         kit_items_label,
@@ -4843,6 +4847,7 @@ export function SarprasProvider({ children }: { children: React.ReactNode }) {
               borrower_name: newLoan.borrower_name,
               borrower_phone: newLoan.borrower_phone,
               room_id: newLoan.room_id,
+              room_ids: newLoan.room_ids,
               course_name: newLoan.course_name || null,
               kit_item_ids: newLoan.kit_item_ids,
               kit_items_label: newLoan.kit_items_label,

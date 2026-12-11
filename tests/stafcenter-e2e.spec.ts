@@ -10,11 +10,11 @@ async function loginAsMasterAdmin(page: Page) {
   await page.goto("/login");
   await page.getByLabel("Username *").fill(username ?? "");
   await page.getByLabel("Kata Sandi *").fill(password ?? "");
-  await page.getByRole("button", { name: /Masuk ke StafCenter|Masuk/i }).click();
+  await page.getByRole("button", { name: /Masuk ke FTK UIMSYA|Masuk/i }).click();
   await page.waitForURL(/\/(sarpras|tugas-akhir)/, { timeout: 20_000 });
 }
 
-test.describe("StafCenter E2E Verification (Non-Destructive)", () => {
+test.describe("FTK UIMSYA E2E Verification (Non-Destructive)", () => {
   test("1. Login staf & verifikasi topbar bersih tanpa badge DB/Master Admin", async ({
     page,
   }) => {
@@ -237,7 +237,7 @@ test.describe("StafCenter E2E Verification (Non-Destructive)", () => {
 
     // Navigasi melalui sub-menu sidebar Pinjam Cepat
     const desktopSidebar = page.getByRole("complementary", {
-      name: "Navigasi Utama StafCenter",
+      name: "Navigasi Utama FTK UIMSYA",
     });
     const pinjamCepatLink = desktopSidebar.getByRole("link", {
       name: "Pinjam Cepat",

@@ -64,7 +64,8 @@ export type SarprasPageKey =
   | "persuratan-keluar"
   | "persuratan-ttd"
   | "persuratan-template"
-  | "jadwal-kuliah";
+  | "jadwal-kuliah"
+  | "inventaris-ftk";
 
 export interface StaffAccount {
   id: string;
@@ -163,6 +164,7 @@ export interface OfficeKitLoan {
   borrower_name: string;
   borrower_phone: string;
   room_id?: string | null;
+  room_ids?: string[];
   course_name?: string;
   kit_item_ids: string[];
   kit_items_label: string;

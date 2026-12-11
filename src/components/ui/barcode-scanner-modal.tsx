@@ -47,7 +47,7 @@ export function BarcodeScannerModal({
   selectedCount = 0,
 }: BarcodeScannerModalProps) {
   const reactId = useId();
-  const readerElementId = `stafcenter-scanner-${reactId.replace(/:/g, "")}`;
+  const readerElementId = `ftkuimsya-scanner-${reactId.replace(/:/g, "")}`;
   const scanImageInputRef = useRef<HTMLInputElement>(null);
 
   const onScanCodeRef = useRef(onScanCode);

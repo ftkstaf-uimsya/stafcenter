@@ -13,24 +13,16 @@ import {
   X,
 } from "lucide-react";
 import { useSarpras } from "@/lib/supabase/sarpras-context";
-import { useTodayWibIso } from "@/lib/sarpras/sirkulasi-utils";
-import { compressPhotoIfNeeded } from "@/lib/media/compress-image";
 import {
-  BookingTargetType,
-  BorrowerRole,
-} from "@/types/sarpras";
+  formatClassOptionLabel,
+  useTodayWibIso,
+} from "@/lib/sarpras/sirkulasi-utils";
+import { compressPhotoIfNeeded } from "@/lib/media/compress-image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { CameraPhotoModal } from "@/components/ui/camera-photo-modal";
 import { RoomScheduleNotice } from "@/components/akademik/room-schedule-notice";
-
-const BORROWER_ROLES: BorrowerRole[] = ["Dosen", "Staf", "Mahasiswa/Ormawa"];
-const TARGET_TYPES: BookingTargetType[] = [
-  "Ruangan",
-  "Alat",
-  "Ruangan & Alat",
-];
 
 type DeskBookingInitialStatus =
   | "Menunggu Persetujuan"
@@ -50,9 +42,6 @@ export function BookingLoanForm({
 }: BookingLoanFormProps) {
   const {
     rooms,
-    assets,
-    lecturers,
-    campusOfficials,
     campusUnits,
     academicClasses,
     addBooking,
@@ -61,34 +50,17 @@ export function BookingLoanForm({
 
   const todayWibIso = useTodayWibIso();
 
-  const portableAssets = useMemo(
-    () => assets.filter((a) => a.is_portable && a.condition !== "Hilang"),
-    [assets]
+  const activeClasses = useMemo(
+    () => academicClasses.filter((c) => c.is_active),
+    [academicClasses]
   );
 
-  const activeUnits = useMemo(
-    () => campusUnits.filter((u) => u.is_active),
-    [campusUnits]
-  );
-
-  const [borrowerName, setBorrowerName] = useState("");
-  const [borrowerRole, setBorrowerRole] = useState<BorrowerRole>("Dosen");
-  const [selectedLecturerId, setSelectedLecturerId] = useState("");
-  const [selectedOfficialId, setSelectedOfficialId] = useState("");
   const [selectedClassId, setSelectedClassId] = useState("");
-  const [selectedUnitId, setSelectedUnitId] = useState(
-    () => activeUnits[0]?.id || ""
-  );
-  const [borrowerUnit, setBorrowerUnit] = useState(
-    () => activeUnits[0]?.name || ""
-  );
+  const [borrowerName, setBorrowerName] = useState("");
   const [borrowerPhone, setBorrowerPhone] = useState("");
   const [showWhatsappInput, setShowWhatsappInput] = useState(false);
-  const [targetType, setTargetType] = useState<BookingTargetType>("Ruangan");
   const [roomId, setRoomId] = useState(() => rooms[0]?.id || "");
-  const [assetId, setAssetId] = useState(() => portableAssets[0]?.id || "");
   const [activityName, setActivityName] = useState("");
-  const [attendeesCount, setAttendeesCount] = useState("35");
   const [bookingDate, setBookingDate] = useState(todayWibIso);
   const [bookingDateDirty, setBookingDateDirty] = useState(false);
   const [startTime, setStartTime] = useState("13:00");
@@ -108,6 +80,11 @@ export function BookingLoanForm({
   const [submittingBooking, setSubmittingBooking] = useState(false);
   const galleryPhotoInputRef = useRef<HTMLInputElement>(null);
 
+  const selectedClass = useMemo(
+    () => academicClasses.find((c) => c.id === selectedClassId) || null,
+    [academicClasses, selectedClassId]
+  );
+
   useEffect(() => {
     if (!bookingDateDirty) {
       setBookingDate(todayWibIso);
@@ -115,23 +92,10 @@ export function BookingLoanForm({
   }, [bookingDateDirty, todayWibIso]);
 
   useEffect(() => {
-    if (!selectedUnitId && !borrowerUnit && activeUnits.length > 0) {
-      setSelectedUnitId(activeUnits[0].id);
-      setBorrowerUnit(activeUnits[0].name);
-    }
-  }, [activeUnits, borrowerUnit, selectedUnitId]);
-
-  useEffect(() => {
     if (!roomId && rooms.length > 0) {
       setRoomId(rooms[0].id);
     }
   }, [roomId, rooms]);
-
-  useEffect(() => {
-    if (!assetId && portableAssets.length > 0) {
-      setAssetId(portableAssets[0].id);
-    }
-  }, [assetId, portableAssets]);
 
   useEffect(() => {
     return () => {
@@ -159,22 +123,24 @@ export function BookingLoanForm({
     setBookingPhotoPreview(null);
   };
 
+  const handleClassChange = (id: string) => {
+    setSelectedClassId(id);
+    const cls = academicClasses.find((c) => c.id === id);
+    if (!cls) return;
+    setBorrowerName(`${cls.dpm_name} (DPM ${cls.class_code})`);
+    setBorrowerPhone(cls.dpm_phone && cls.dpm_phone !== "-" ? cls.dpm_phone : "");
+    if (cls.default_room_id) {
+      setRoomId(cls.default_room_id);
+    }
+  };
+
   const resetFormFields = (keepSuccessNotice = false) => {
-    const firstUnit = activeUnits[0] || null;
-    setBorrowerName("");
-    setBorrowerRole("Dosen");
-    setSelectedLecturerId("");
-    setSelectedOfficialId("");
     setSelectedClassId("");
-    setSelectedUnitId(firstUnit?.id || "");
-    setBorrowerUnit(firstUnit?.name || "");
+    setBorrowerName("");
     setBorrowerPhone("");
     setShowWhatsappInput(false);
-    setTargetType("Ruangan");
     setRoomId(rooms[0]?.id || "");
-    setAssetId(portableAssets[0]?.id || "");
     setActivityName("");
-    setAttendeesCount("35");
     setBookingDate(todayWibIso);
     setBookingDateDirty(false);
     setStartTime("13:00");
@@ -194,31 +160,27 @@ export function BookingLoanForm({
     setConflictError("");
     setInlineSuccessMessage("");
 
-    const matchedUnit = campusUnits.find((u) => u.id === selectedUnitId);
-    const finalUnitName = (matchedUnit?.name || borrowerUnit).trim();
-
-    if (!borrowerName.trim() || !finalUnitName || !activityName.trim()) {
+    if (!selectedClass) {
       setConflictError(
-        "Nama Peminjam, Unit/Prodi, dan Nama Kegiatan wajib diisi."
+        "Pilih Kelas Mahasiswa terlebih dahulu dari Data Master Kelas."
       );
       return;
     }
-
-    const selectedRoomId =
-      targetType === "Ruangan" || targetType === "Ruangan & Alat"
-        ? roomId || null
-        : null;
-    const selectedAssetId =
-      targetType === "Alat" || targetType === "Ruangan & Alat"
-        ? assetId || null
-        : null;
-
-    if (!selectedRoomId && !selectedAssetId) {
-      setConflictError("Pilih minimal satu ruangan atau satu alat portabel.");
+    if (!borrowerName.trim() || !activityName.trim()) {
+      setConflictError("Nama Peminjam dan Nama Kegiatan wajib diisi.");
+      return;
+    }
+    if (!roomId) {
+      setConflictError("Pilih ruangan kampus yang akan dipinjam.");
       return;
     }
 
-    const matchedClass = academicClasses.find((c) => c.id === selectedClassId);
+    // Kolom unit & peserta wajib di tabel bookings, jadi diturunkan dari data kelas.
+    const classUnit =
+      campusUnits.find((u) => u.id === selectedClass.unit_id) ||
+      campusUnits.find(
+        (u) => u.code.toUpperCase() === selectedClass.prodi.toUpperCase()
+      );
     const savedActivity = activityName.trim();
     const savedBorrower = borrowerName.trim();
     const chosenStatus: DeskBookingInitialStatus =
@@ -227,25 +189,19 @@ export function BookingLoanForm({
     const res = addBooking(
       {
         borrower_name: savedBorrower,
-        borrower_role: borrowerRole,
-        borrower_unit: finalUnitName,
-        unit_id: matchedUnit?.id || null,
-        class_id:
-          borrowerRole === "Mahasiswa/Ormawa" ? matchedClass?.id || null : null,
-        class_code:
-          borrowerRole === "Mahasiswa/Ormawa"
-            ? matchedClass?.class_code || null
-            : null,
-        borrower_lecturer_id:
-          borrowerRole === "Dosen" ? selectedLecturerId || null : null,
-        borrower_official_id:
-          borrowerRole === "Staf" ? selectedOfficialId || null : null,
+        borrower_role: "Mahasiswa/Ormawa",
+        borrower_unit: classUnit?.name || selectedClass.prodi,
+        unit_id: classUnit?.id || null,
+        class_id: selectedClass.id,
+        class_code: selectedClass.class_code,
+        borrower_lecturer_id: null,
+        borrower_official_id: null,
         borrower_phone: borrowerPhone.trim() || "-",
-        target_type: targetType,
-        room_id: selectedRoomId,
-        asset_id: selectedAssetId,
+        target_type: "Ruangan",
+        room_id: roomId,
+        asset_id: null,
         activity_name: savedActivity,
-        attendees_count: Math.max(1, Number(attendeesCount) || 1),
+        attendees_count: selectedClass.students_count,
         booking_date: bookingDate,
         start_time: startTime,
         end_time: endTime,
@@ -318,289 +274,47 @@ export function BookingLoanForm({
           </div>
         ) : null}
 
-        {borrowerRole === "Dosen" && lecturers.length > 0 ? (
-          <Select
-            label="Pilih dari Data Master Dosen (Opsional)"
-            value={selectedLecturerId}
-            onChange={(e) => {
-              const id = e.target.value;
-              setSelectedLecturerId(id);
-              const found = lecturers.find((l) => l.id === id);
-              if (found) {
-                setBorrowerName(found.full_name);
-                setBorrowerUnit(found.homebase_prodi);
-                const matchedUnit =
-                  campusUnits.find((u) => u.id === found.unit_id) ||
-                  campusUnits.find(
-                    (u) =>
-                      u.name.trim().toLowerCase() ===
-                      found.homebase_prodi.trim().toLowerCase()
-                  );
-                setSelectedUnitId(matchedUnit?.id || "");
-                if (found.phone) setBorrowerPhone(found.phone);
-              }
-            }}
-            options={[
-              {
-                value: "",
-                label: "-- Pilih dosen atau ketik manual di bawah --",
-              },
-              ...lecturers
-                .filter((l) => l.is_active)
-                .map((l) => ({
-                  value: l.id,
-                  label: `${l.full_name} (${l.homebase_prodi})`,
-                })),
-            ]}
-          />
-        ) : null}
-
-        {borrowerRole === "Staf" && campusOfficials.length > 0 ? (
-          <Select
-            label="Pilih dari Data Master Pengurus / Staf (Opsional)"
-            value={selectedOfficialId}
-            onChange={(e) => {
-              const id = e.target.value;
-              setSelectedOfficialId(id);
-              const found = campusOfficials.find((o) => o.id === id);
-              if (found) {
-                setBorrowerName(found.full_name);
-                setBorrowerUnit(found.unit_name);
-                const matchedUnit =
-                  campusUnits.find((u) => u.id === found.unit_id) ||
-                  campusUnits.find(
-                    (u) =>
-                      u.name.trim().toLowerCase() ===
-                      found.unit_name.trim().toLowerCase()
-                  );
-                setSelectedUnitId(matchedUnit?.id || "");
-                if (found.phone) setBorrowerPhone(found.phone);
-              }
-            }}
-            options={[
-              {
-                value: "",
-                label: "-- Pilih pengurus/staf atau ketik manual --",
-              },
-              ...campusOfficials
-                .filter((o) => o.is_active)
-                .map((o) => ({
-                  value: o.id,
-                  label: `${o.official_code} - ${o.full_name} (${o.unit_name})`,
-                })),
-            ]}
-          />
-        ) : null}
-
-        {borrowerRole === "Mahasiswa/Ormawa" &&
-        academicClasses.some((c) => c.is_active) ? (
-          <Select
-            label="Pilih dari Data Master Kelas & DPM (Opsional)"
-            value={selectedClassId}
-            onChange={(e) => {
-              const id = e.target.value;
-              setSelectedClassId(id);
-              const cls = academicClasses.find((c) => c.id === id);
-              if (cls) {
-                setBorrowerName(`${cls.dpm_name} (DPM ${cls.class_code})`);
-                if (cls.dpm_phone && cls.dpm_phone !== "-") {
-                  setBorrowerPhone(cls.dpm_phone);
-                }
-                setAttendeesCount(String(cls.students_count));
-                const matchedUnit =
-                  campusUnits.find((u) => u.id === cls.unit_id) ||
-                  campusUnits.find(
-                    (u) => u.code.toUpperCase() === cls.prodi.toUpperCase()
-                  );
-                setSelectedUnitId(matchedUnit?.id || "");
-                setBorrowerUnit(matchedUnit?.name || cls.prodi);
-                if (cls.default_room_id) {
-                  setRoomId(cls.default_room_id);
-                }
-              }
-            }}
-            options={[
-              {
-                value: "",
-                label: "-- Pilih kelas & DPM atau pilih Ormawa di bawah --",
-              },
-              ...academicClasses
-                .filter((c) => c.is_active)
-                .map((c) => ({
-                  value: c.id,
-                  label: `${c.class_code} - DPM: ${c.dpm_name} (${c.students_count} mhs)`,
-                })),
-            ]}
-          />
-        ) : null}
-
-        {borrowerRole === "Mahasiswa/Ormawa" &&
-        campusUnits.some((u) => u.is_active && u.unit_type === "Ormawa / UKM") ? (
-          <Select
-            label="Pilih dari Master Ormawa / UKM (Opsional)"
-            value={selectedUnitId}
-            onChange={(e) => {
-              const id = e.target.value;
-              setSelectedUnitId(id);
-              setSelectedClassId("");
-              const found = campusUnits.find((u) => u.id === id);
-              if (found) {
-                setBorrowerUnit(found.name);
-                if (found.leader_name && !borrowerName.trim()) {
-                  setBorrowerName(found.leader_name);
-                }
-                if (found.phone && !borrowerPhone.trim()) {
-                  setBorrowerPhone(found.phone);
-                }
-              }
-            }}
-            options={[
-              { value: "", label: "-- Pilih Ormawa/UKM atau isi manual --" },
-              ...campusUnits
-                .filter((u) => u.is_active && u.unit_type === "Ormawa / UKM")
-                .map((u) => ({
-                  value: u.id,
-                  label: `${u.code} - ${u.name}${
-                    u.leader_name ? ` (Ketua: ${u.leader_name})` : ""
-                  }`,
-                })),
-            ]}
-          />
-        ) : null}
+        <Select
+          label="Pilih Kelas Mahasiswa (Data Master Kelas & DPM) *"
+          value={selectedClassId}
+          onChange={(e) => handleClassChange(e.target.value)}
+          placeholder={
+            activeClasses.length === 0
+              ? "Belum ada kelas aktif di Master Kelas"
+              : "Ketik kode kelas atau pilih dari daftar..."
+          }
+          options={activeClasses.map((c) => ({
+            value: c.id,
+            label: formatClassOptionLabel(c),
+          }))}
+        />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Input
             label="Nama Lengkap Peminjam *"
-            placeholder="Contoh: Dr. Eng. Lukman Hakim, M.T."
+            placeholder="Terisi otomatis dari DPM kelas"
             value={borrowerName}
             onChange={(e) => setBorrowerName(e.target.value)}
             required
           />
           <Select
-            label="Kategori Peminjam *"
-            value={borrowerRole}
-            onChange={(e) => {
-              const nextRole = e.target.value as BorrowerRole;
-              setBorrowerRole(nextRole);
-              if (nextRole !== "Dosen") setSelectedLecturerId("");
-              if (nextRole !== "Staf") setSelectedOfficialId("");
-              if (nextRole !== "Mahasiswa/Ormawa") setSelectedClassId("");
-            }}
-            options={BORROWER_ROLES.map((r) => ({ value: r, label: r }))}
-          />
-        </div>
-
-        <div>
-          {activeUnits.length > 0 ? (
-            <Select
-              label="Program Studi / Unit / Ormawa *"
-              value={selectedUnitId || (borrowerUnit ? "__LEGACY__" : "")}
-              onChange={(e) => {
-                const val = e.target.value;
-                if (val === "__LEGACY__") {
-                  setSelectedUnitId("");
-                  return;
-                }
-                setSelectedUnitId(val);
-                const found = campusUnits.find((u) => u.id === val);
-                if (found) setBorrowerUnit(found.name);
-              }}
-              options={[
-                ...activeUnits.map((u) => ({
-                  value: u.id,
-                  label: `${u.code} - ${u.name} (${u.unit_type})`,
-                })),
-                ...(!selectedUnitId && borrowerUnit
-                  ? [
-                      {
-                        value: "__LEGACY__",
-                        label: `${borrowerUnit} (Manual)`,
-                      },
-                    ]
-                  : []),
-              ]}
-            />
-          ) : (
-            <Input
-              label="Program Studi / Unit / Ormawa *"
-              placeholder="Contoh: Prodi Teknik Informatika / BEM"
-              value={borrowerUnit}
-              onChange={(e) => setBorrowerUnit(e.target.value)}
-              required
-            />
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <Select
-            label="Objek Peminjaman *"
-            value={targetType}
-            onChange={(e) =>
-              setTargetType(e.target.value as BookingTargetType)
-            }
-            options={TARGET_TYPES.map((t) => ({ value: t, label: t }))}
-          />
-
-          {targetType === "Ruangan" || targetType === "Ruangan & Alat" ? (
-            <div className="sm:col-span-2">
-              <Select
-                label="Pilih Ruangan Kampus *"
-                value={roomId}
-                onChange={(e) => setRoomId(e.target.value)}
-                options={rooms.map((r) => ({
-                  value: r.id,
-                  label: `${r.code} - ${r.name} (Kap. ${r.capacity})`,
-                }))}
-              />
-            </div>
-          ) : null}
-
-          {targetType === "Alat" ? (
-            <div className="sm:col-span-2">
-              <Select
-                label="Pilih Alat Portabel *"
-                value={assetId}
-                onChange={(e) => setAssetId(e.target.value)}
-                options={portableAssets.map((a) => ({
-                  value: a.id,
-                  label: `${a.inventory_code} - ${a.name}`,
-                }))}
-              />
-            </div>
-          ) : null}
-        </div>
-
-        {targetType === "Ruangan & Alat" ? (
-          <Select
-            label="Pilih Alat Portabel Pendukung *"
-            value={assetId}
-            onChange={(e) => setAssetId(e.target.value)}
-            options={portableAssets.map((a) => ({
-              value: a.id,
-              label: `${a.inventory_code} - ${a.name}`,
+            label="Pilih Ruangan Kampus *"
+            value={roomId}
+            onChange={(e) => setRoomId(e.target.value)}
+            options={rooms.map((r) => ({
+              value: r.id,
+              label: `${r.code} - ${r.name} (Kap. ${r.capacity})`,
             }))}
           />
-        ) : null}
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="sm:col-span-2">
-            <Input
-              label="Nama Kegiatan / Acara *"
-              placeholder="Contoh: Seminar Nasional / Praktikum Pengganti"
-              value={activityName}
-              onChange={(e) => setActivityName(e.target.value)}
-              required
-            />
-          </div>
-          <Input
-            label="Estimasi Peserta"
-            type="number"
-            min={1}
-            max={1500}
-            value={attendeesCount}
-            onChange={(e) => setAttendeesCount(e.target.value)}
-          />
         </div>
+
+        <Input
+          label="Nama Kegiatan / Acara *"
+          placeholder="Contoh: Seminar Kelas / Praktikum Pengganti"
+          value={activityName}
+          onChange={(e) => setActivityName(e.target.value)}
+          required
+        />
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <Input
@@ -629,13 +343,11 @@ export function BookingLoanForm({
           />
         </div>
 
-        {targetType !== "Alat" ? (
-          <RoomScheduleNotice
-            roomId={roomId}
-            slot={{ date: bookingDate, start: startTime, end: endTime }}
-            excludeClassId={selectedClassId}
-          />
-        ) : null}
+        <RoomScheduleNotice
+          roomId={roomId}
+          slot={{ date: bookingDate, start: startTime, end: endTime }}
+          excludeClassId={selectedClassId}
+        />
 
         {mode === "inline" ? (
           <Select
@@ -669,7 +381,7 @@ export function BookingLoanForm({
                 Foto Bukti Peminjaman (Opsional)
               </p>
               <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                Dokumentasi ruangan, kunci, atau alat portabel yang dipinjam
+                Dokumentasi ruangan atau kunci yang dipinjam
                 (JPG/PNG/WEBP, otomatis dikompres).
               </p>
             </div>

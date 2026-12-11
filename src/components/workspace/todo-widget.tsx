@@ -67,7 +67,7 @@ export function TodoWidget({
   const progressPct =
     totalCount > 0 ? Math.round((doneTodos.length / totalCount) * 100) : 0;
 
-  // Saran tugas nyata dari antrean operasional StafCenter
+  // Saran tugas nyata dari antrean operasional FTK UIMSYA
   const campusSuggestions = useMemo(() => {
     const existingRefs = new Set(
       todos.map((t) => t.linked_ref_id).filter(Boolean)
@@ -164,7 +164,7 @@ export function TodoWidget({
             type="button"
             onClick={() => setShowCampusQueue((prev) => !prev)}
             className="px-2 py-1 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-bold inline-flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-            title="Tarik tugas dari antrean aktif StafCenter"
+            title="Tarik tugas dari antrean aktif FTK UIMSYA"
           >
             <DownloadCloud className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Antrean ({campusSuggestions.length})</span>
@@ -194,7 +194,7 @@ export function TodoWidget({
             </button>
           </form>
 
-          {/* Drawer saran tugas dari StafCenter */}
+          {/* Drawer saran tugas dari FTK UIMSYA */}
           {showCampusQueue ? (
             <div className="p-2 rounded border border-slate-300 bg-slate-100 space-y-1.5">
               <p className="text-[11px] font-bold text-slate-700">

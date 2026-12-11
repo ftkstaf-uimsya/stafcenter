@@ -150,7 +150,7 @@ export function LoginView() {
             <span>AUTENTIKASI OPERATOR BIRO SARPRAS</span>
           </p>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-            Masuk Akun StafCenter
+            Masuk Akun FTK UIMSYA
           </h1>
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
             Gunakan username dan kata sandi akun staf resmi yang dikelola oleh
@@ -217,7 +217,7 @@ export function LoginView() {
               disabled={submitting || !isLiveSupabase}
               className="w-full"
             >
-              {submitting ? "Memverifikasi Akun..." : "Masuk ke StafCenter"}
+              {submitting ? "Memverifikasi Akun..." : "Masuk ke FTK UIMSYA"}
             </Button>
           </div>
         </form>

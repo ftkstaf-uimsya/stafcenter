@@ -63,7 +63,9 @@ export function RoomScheduleNotice({ roomId, slot, excludeClassId }: RoomSchedul
     >
       <AlertTriangle className="w-4 h-4 shrink-0" aria-hidden="true" />
       <div className="space-y-0.5">
-        <p className="font-semibold">Ruang ini terjadwal untuk kuliah pada waktu tersebut:</p>
+        <p className="font-semibold">
+          Ruang {rooms.find((room) => room.id === roomId)?.code ?? "ini"} terjadwal untuk kuliah pada waktu tersebut:
+        </p>
         {clashes.map((row) => (
           <p key={row.schedule.id}>
             {row.classLabel} • {row.courseLabel} ({formatTimeRange(row.schedule.start_time, row.schedule.end_time)})

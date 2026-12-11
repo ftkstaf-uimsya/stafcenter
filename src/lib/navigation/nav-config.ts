@@ -1,10 +1,12 @@
 import {
   BookOpen,
+  Briefcase,
   Boxes,
   CalendarDays,
   Building2,
   Cable,
   CalendarClock,
+  ClipboardList,
   ClipboardPlus,
   Database,
   FileText,
@@ -18,6 +20,7 @@ import {
   Monitor,
   Newspaper,
   Package,
+  PieChart,
   Presentation,
   QrCode,
   School,
@@ -28,6 +31,7 @@ import {
   Tags,
   UserCog,
   Users,
+  Warehouse,
   Wrench,
 } from "lucide-react";
 import type { SarprasPageKey } from "@/types/sarpras";
@@ -159,6 +163,44 @@ export function buildNavGroups({
       ]
     : [];
 
+  const inventarisFtkEntries: NavEntry[] = canAccessPage("inventaris-ftk")
+    ? [
+        {
+          key: "inventaris-ftk",
+          label: "Inventaris FTK",
+          icon: Warehouse,
+          activePrefix: "/sarpras/inventaris-ftk",
+          children: [
+            {
+              href: "/sarpras/inventaris-ftk",
+              label: "Rekapitulasi",
+              shortLabel: "Rekap",
+              icon: PieChart,
+              exactMatch: true,
+            },
+            {
+              href: "/sarpras/inventaris-ftk/ruang-kelas",
+              label: "Ruang Kelas",
+              shortLabel: "Ruang Kelas",
+              icon: School,
+            },
+            {
+              href: "/sarpras/inventaris-ftk/log-kondisi",
+              label: "Log Kondisi Kelas",
+              shortLabel: "Log Kondisi",
+              icon: ClipboardList,
+            },
+            {
+              href: "/sarpras/inventaris-ftk/kantor",
+              label: "Kantor FTK",
+              shortLabel: "Kantor",
+              icon: Briefcase,
+            },
+          ],
+        },
+      ]
+    : [];
+
   const sarprasEntries: NavEntry[] = [
     ...link("dashboard", {
       href: "/sarpras/dashboard",
@@ -175,6 +217,7 @@ export function buildNavGroups({
       badgeCount: positive(counts.damagedAssets),
       badgeTone: "warning",
     }),
+    ...inventarisFtkEntries,
     ...link("peminjaman", {
       href: "/sarpras/peminjaman",
       label: "Peminjaman & Reservasi",

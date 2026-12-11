@@ -178,7 +178,7 @@ export function BarcodeLabelModal({
                   >
                     <div className="rounded border-2 border-slate-900 bg-white text-slate-950 p-3 space-y-2">
                       <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-600 truncate">
-                        {item.headerTag || "BIRO SARPRAS • STAFCENTER"}
+                        {item.headerTag || "BIRO SARPRAS • FTK UIMSYA"}
                       </p>
 
                       <div className="flex items-center gap-3">

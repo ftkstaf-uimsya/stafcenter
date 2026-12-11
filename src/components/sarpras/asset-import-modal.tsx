@@ -103,7 +103,7 @@ export function AssetImportModal({ isOpen, onClose }: AssetImportModalProps) {
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
-      anchor.download = "Template_Import_Inventaris_StafCenter.xlsx";
+      anchor.download = "Template_Import_Inventaris_FTK_UIMSYA.xlsx";
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();

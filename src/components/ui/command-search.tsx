@@ -153,7 +153,7 @@ export function CommandSearch() {
           id: "nav-pinjam-cepat-fasilitas",
           category: "Pintasan Loket",
           code: "PINJAM CEPAT FASILITAS",
-          title: "Buka Pinjam Cepat Ruangan & Alat Portabel",
+          title: "Buka Pinjam Cepat Ruangan",
           meta: "Form peminjaman ruangan/alat dengan foto bukti & antrean cepat",
           href: "/sarpras/sirkulasi-invent/pinjam-cepat?mode=fasilitas",
           icon: (
@@ -523,7 +523,7 @@ export function CommandSearch() {
       className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 p-4 bg-slate-950/70"
       role="dialog"
       aria-modal="true"
-      aria-label="Pencarian Cepat Lintas Modul StafCenter"
+      aria-label="Pencarian Cepat Lintas Modul FTK UIMSYA"
     >
       <div className="w-full max-w-xl rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden">
         <div className="flex items-center gap-2.5 px-4 py-3 border-b border-slate-200 dark:border-slate-800">
@@ -574,7 +574,7 @@ export function CommandSearch() {
                         ? "fasilitas"
                         : "alat-staf";
                       window.dispatchEvent(
-                        new CustomEvent("stafcenter:pinjam-cepat-mode", {
+                        new CustomEvent("ftkuimsya:pinjam-cepat-mode", {
                           detail: { mode: modeMatch },
                         })
                       );

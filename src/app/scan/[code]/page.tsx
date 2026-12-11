@@ -421,7 +421,7 @@ export default async function PublicScanDetailPage({
             </div>
             <div>
               <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                STAFCENTER • INFO QR BARANG
+                FTK UIMSYA • INFO QR BARANG
               </p>
               <h1 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                 Kartu Identitas Barang Kampus
@@ -432,7 +432,7 @@ export default async function PublicScanDetailPage({
             href={item?.manageHref || "/sarpras"}
             className="min-h-[40px] px-3 py-1.5 inline-flex items-center gap-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 shrink-0"
           >
-            <span>Buka StafCenter</span>
+            <span>Buka FTK UIMSYA</span>
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
           </Link>
         </header>

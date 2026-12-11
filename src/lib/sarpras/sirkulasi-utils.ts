@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Booking, BookingStatus, OfficeKitLoan } from "@/types/sarpras";
+import {
+  AcademicClass,
+  Booking,
+  BookingStatus,
+  OfficeKitLoan,
+  Room,
+} from "@/types/sarpras";
 
 const WIB_DATE_FORMATTER = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Jakarta",
@@ -188,4 +194,30 @@ export function useTodayWibIso(): string {
   }, []);
 
   return todayIso;
+}
+
+/** Pinjaman lama hanya punya `room_id`; pinjaman baru menyimpan semua ruang di `room_ids`. */
+export function getLoanRoomIds(
+  loan: Pick<OfficeKitLoan, "room_id" | "room_ids">
+): string[] {
+  if (loan.room_ids && loan.room_ids.length > 0) return loan.room_ids;
+  return loan.room_id ? [loan.room_id] : [];
+}
+
+/** Satu ruang: "C17 (Ruang C17)"; beberapa ruang: "C17, C18". Kosong bila tanpa ruang. */
+export function formatLoanRooms(
+  loan: Pick<OfficeKitLoan, "room_id" | "room_ids">,
+  rooms: Room[]
+): string {
+  const loanRooms = getLoanRoomIds(loan)
+    .map((id) => rooms.find((r) => r.id === id))
+    .filter((room): room is Room => Boolean(room));
+  if (loanRooms.length === 1) {
+    return `${loanRooms[0].code} (${loanRooms[0].name})`;
+  }
+  return loanRooms.map((room) => room.code).join(", ");
+}
+
+export function formatClassOptionLabel(cls: AcademicClass): string {
+  return `${cls.class_code} | Prodi ${cls.prodi} Angk. '${cls.angkatan_year} Bagian ${cls.class_section} (DPM: ${cls.dpm_name})`;
 }

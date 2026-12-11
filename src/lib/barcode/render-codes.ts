@@ -78,7 +78,7 @@ function buildStickerHtml(
   layout: LabelPrintLayout
 ): string {
   const { item, qrDataUrl } = entry;
-  const tag = escapeHtml(item.headerTag || "BIRO SARPRAS • STAFCENTER");
+  const tag = escapeHtml(item.headerTag || "BIRO SARPRAS • FTK UIMSYA");
   const code = escapeHtml(item.code);
   const title = escapeHtml(item.title);
   const subtitle = item.subtitle ? escapeHtml(item.subtitle) : "";
@@ -186,7 +186,7 @@ export function printBarcodeLabelsIsolated(
 <html lang="id">
 <head>
   <meta charset="utf-8" />
-  <title>Cetak Label QR StafCenter</title>
+  <title>Cetak Label QR FTK UIMSYA</title>
   <style>
     ${pageCss}
     * { box-sizing: border-box; margin: 0; padding: 0; }

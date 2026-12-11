@@ -1,4 +1,4 @@
-# AGENTS.md — Instruksi untuk Agen AI di Project StafCenter
+# AGENTS.md — Instruksi untuk Agen AI di Project FTK UIMSYA
 
 File ini wajib dibaca oleh setiap agen AI (Claude, Codex, Copilot, dll.) sebelum menyentuh kode di repo ini. Bahasa kerja dengan pemilik project: **Bahasa Indonesia**.
 
@@ -9,11 +9,11 @@ File ini wajib dibaca oleh setiap agen AI (Claude, Codex, Copilot, dll.) sebelum
 
 ## 1. Mengenal Project
 
-**StafCenter** adalah aplikasi web administrasi fakultas (Sistem Administrasi & Sarana Prasarana Kampus).
+**FTK UIMSYA** adalah aplikasi web administrasi fakultas (Sistem Administrasi & Sarana Prasarana Kampus).
 
 | Modul | Rute | Isi |
 |---|---|---|
-| Sarpras | `/sarpras/*` | Dashboard, Sirkulasi Invent + Pinjam Cepat, Inventaris Aset, Peminjaman & Reservasi, Pemeliharaan & Kerusakan, BHP/ATK, Meja Kerja (pixel workspace per staf) |
+| Sarpras | `/sarpras/*` | Dashboard, Sirkulasi Invent + Pinjam Cepat, Inventaris Aset, Inventaris FTK (Rekap, Ruang Kelas, Log Kondisi, Kantor; impor/ekspor Excel lewat `/api/inventaris-ftk/*`), Peminjaman & Reservasi, Pemeliharaan & Kerusakan, BHP/ATK, Meja Kerja (pixel workspace per staf) |
 | Data Master | `/sarpras/*` | Ruangan, Unit, Kelas, Dosen, Makul, Vendor, Pengurus, Referensi, Akun Staf |
 | Tugas Akhir | `/tugas-akhir/*` | Skripsi & Artikel Jurnal, tahap Proposal & Sidang (board 4 kolom) |
 | Publik | `/scan/[code]` | Halaman detail barang dari stiker QR, tanpa data pribadi sensitif |
@@ -33,7 +33,7 @@ File ini wajib dibaca oleh setiap agen AI (Claude, Codex, Copilot, dll.) sebelum
 - `DESIGN.md` — sumber kebenaran desain visual & log keputusan (kode aturan `R-xx`, `C-x`). **Baca sebelum mengubah UI.**
 - `tests/stafcenter-e2e.spec.ts` — tes E2E Playwright.
 
-**Konteks "migrasi":** pemilik menyebut pekerjaan ini sebagai *project migrasi StafCenter*. Ruang lingkup migrasinya (apa yang dipindah, dari mana ke mana) **belum tertulis di sini** — tanyakan pemilik sebelum mengerjakan apa pun yang berkaitan dengan migrasi, lalu minta agar bagian ini diperbarui.
+**Konteks "migrasi":** pemilik menyebut pekerjaan ini sebagai *project migrasi FTK UIMSYA*. Ruang lingkup migrasinya (apa yang dipindah, dari mana ke mana) **belum tertulis di sini** — tanyakan pemilik sebelum mengerjakan apa pun yang berkaitan dengan migrasi, lalu minta agar bagian ini diperbarui.
 
 ---
 
@@ -69,7 +69,7 @@ Jangan menulis satu baris pun sebelum memahami konteksnya.
 
 ## 4. Konsistensi (Anti-Generic)
 
-StafCenter punya identitas *Institutional Operations Console* (lihat `DESIGN.md`). Setiap tambahan harus terasa bagian dari aplikasi yang sama.
+FTK UIMSYA punya identitas *Institutional Operations Console* (lihat `DESIGN.md`). Setiap tambahan harus terasa bagian dari aplikasi yang sama.
 
 - **Warna:** Navy Akademik `#1E3A5F` (`campus-navy`), netral kertas `#F8FAFC` / `#0F172A`, aksen Okra `#B45309` (`campus-ochre`). Jangan memperkenalkan warna merek baru.
 - **Tipografi:** `Plus Jakarta Sans` (`font-sans`) untuk UI; `JetBrains Mono` (`font-mono`) untuk kode inventaris, kode ruang, nomor tiket; `font-pixel` hanya di Meja Kerja.
@@ -121,7 +121,7 @@ JANGAN PERNAH:
 
 **Tes End-to-End Playwright:**
 
-- **Selalu jalankan terhadap server lokal**, bukan produksi. Default `baseURL` di `playwright.config.ts` adalah situs produksi (`stafftk.vercel.app`), jadi set dulu:
+- **Selalu jalankan terhadap server lokal**, bukan produksi. Default `baseURL` di `playwright.config.ts` adalah situs produksi (`ftkuimsya.vercel.app`), jadi set dulu:
   ```powershell
   $env:PLAYWRIGHT_BASE_URL = "http://localhost:3000"; npx playwright test
   ```

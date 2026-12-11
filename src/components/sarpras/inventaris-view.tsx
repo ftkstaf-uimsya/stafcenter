@@ -118,7 +118,7 @@ export function InventarisView() {
       title: asset.name,
       subtitle: `${asset.brand_model} • ${asset.category_label}`,
       meta: `Ruang: ${room ? room.code : "GUDANG"} • Thn ${asset.procurement_year}`,
-      headerTag: "INVENTARIS BIRO SARPRAS • STAFCENTER",
+      headerTag: "INVENTARIS BIRO SARPRAS • FTK UIMSYA",
     };
   };
 

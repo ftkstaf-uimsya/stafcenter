@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const baseURL = process.env.PLAYWRIGHT_BASE_URL || "https://stafftk.vercel.app";
+const baseURL = process.env.PLAYWRIGHT_BASE_URL || "https://ftkuimsya.vercel.app";
 const isLocal = baseURL.startsWith("http://localhost") || baseURL.startsWith("http://127.0.0.1");
 
 export default defineConfig({

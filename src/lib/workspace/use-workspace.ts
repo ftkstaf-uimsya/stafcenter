@@ -19,7 +19,7 @@ import {
   WorkspaceTodo,
 } from "@/types/sarpras";
 
-const LOCAL_STORAGE_PREFIX = "stafcenter_workspace_v1:";
+const LOCAL_STORAGE_PREFIX = "ftkuimsya_workspace_v1:";
 
 export const JOURNAL_PROMPTS = [
   "Apa satu pelajaran dari hari ini?",

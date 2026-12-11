@@ -384,6 +384,7 @@ const TABLE_ALLOWED_COLUMNS: Record<string, readonly string[]> = {
     "borrower_name",
     "borrower_phone",
     "room_id",
+    "room_ids",
     "course_name",
     "kit_item_ids",
     "kit_items_label",
@@ -432,6 +433,10 @@ const TABLE_ALLOWED_COLUMNS: Record<string, readonly string[]> = {
   ],
   sarpras_notes: ["id", "entity_type", "entity_id", "note_text"],
 };
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MAX_LOAN_ROOMS = 5;
 
 function sanitizeTablePayload(
   table: string,
@@ -2427,6 +2432,33 @@ export async function POST(request: NextRequest) {
           body.data,
           false
         );
+        const roomIds = cleanData.room_ids ?? [];
+        if (
+          !Array.isArray(roomIds) ||
+          roomIds.length > MAX_LOAN_ROOMS ||
+          roomIds.some((id) => typeof id !== "string" || !UUID_PATTERN.test(id))
+        ) {
+          return NextResponse.json(
+            {
+              error: `Ruang perkuliahan tidak valid (maksimal ${MAX_LOAN_ROOMS} ruang).`,
+            },
+            { status: 400 }
+          );
+        }
+        if (roomIds.length > 0) {
+          const { count, error: roomErr } = await supabase
+            .from("rooms")
+            .select("id", { count: "exact", head: true })
+            .in("id", roomIds);
+          if (roomErr || count !== new Set(roomIds).size) {
+            return NextResponse.json(
+              { error: "Sebagian ruang perkuliahan tidak ditemukan di Data Master Ruangan." },
+              { status: 400 }
+            );
+          }
+        }
+        cleanData.room_ids = roomIds;
+        cleanData.room_id = roomIds[0] ?? null;
         const [insRes] = await Promise.all([
           supabase.from("office_kit_loans").insert(cleanData),
           supabase

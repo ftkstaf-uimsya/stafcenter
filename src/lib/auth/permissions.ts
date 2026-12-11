@@ -44,6 +44,13 @@ export const SARPRAS_PAGES: SarprasPageMeta[] = [
     group: "sapras",
   },
   {
+    key: "inventaris-ftk",
+    href: "/sarpras/inventaris-ftk",
+    label: "Inventaris FTK",
+    shortLabel: "Invent. FTK",
+    group: "sapras",
+  },
+  {
     key: "peminjaman",
     href: "/sarpras/peminjaman",
     label: "Peminjaman & Reservasi",
@@ -236,7 +243,7 @@ export const PERMISSION_PRESETS: Array<{
 }> = [
   {
     id: "default_sapras",
-    label: "Default SAPRAS (6)",
+    label: `Default SAPRAS (${DEFAULT_STAFF_PAGES.length})`,
     pages: [...DEFAULT_STAFF_PAGES],
   },
   {

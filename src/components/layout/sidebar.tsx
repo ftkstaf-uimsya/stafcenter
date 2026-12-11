@@ -24,7 +24,7 @@ interface SidebarProps {
   onCloseMobile: () => void;
 }
 
-const CLOSED_SECTIONS_STORAGE_KEY = "stafcenter.sidebar.closedSections";
+const CLOSED_SECTIONS_STORAGE_KEY = "ftkuimsya.sidebar.closedSections";
 
 const BADGE_TONE_CLASSES: Record<NavBadgeTone, string> = {
   info: "bg-white/10 text-slate-100 border-white/15",
@@ -360,7 +360,7 @@ export function Sidebar({
     <>
       {/* Sidebar Desktop */}
       <aside
-        aria-label="Navigasi Utama StafCenter"
+        aria-label="Navigasi Utama FTK UIMSYA"
         className={`hidden lg:flex lg:flex-col lg:shrink-0 lg:sticky lg:top-0 lg:z-40 lg:h-dvh bg-campus-navyDark dark:bg-slate-950 text-white border-r border-slate-900 transition-[width] duration-150 ${
           collapsed ? "lg:w-20" : "lg:w-80"
         }`}
@@ -369,10 +369,10 @@ export function Sidebar({
           {collapsed ? (
             <Link
               href={defaultHomeHref}
-              aria-label="Beranda StafCenter"
+              aria-label="Beranda FTK UIMSYA"
               className={`px-1 py-1 text-sm font-bold tracking-wider text-white rounded ${FOCUS_RING}`}
             >
-              SC
+              FTK
             </Link>
           ) : (
             <Link
@@ -380,7 +380,7 @@ export function Sidebar({
               className={`min-w-0 rounded px-1 py-0.5 ${FOCUS_RING}`}
             >
               <span className="block text-base font-extrabold tracking-[0.12em] text-white leading-none">
-                STAFCENTER
+                FTK UIMSYA
               </span>
               <span className="block mt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-300">
                 Administrasi Kampus
@@ -405,7 +405,7 @@ export function Sidebar({
           )}
         </button>
 
-        <nav className="flex-1 p-3 overflow-y-auto">
+        <nav className="relative flex-1 p-3 overflow-y-auto">
           {collapsed ? (
             renderIconOnlyNav()
           ) : (
@@ -451,7 +451,7 @@ export function Sidebar({
           <div className="relative z-10 w-80 max-w-[85vw] bg-campus-navyDark dark:bg-slate-950 text-white flex flex-col h-full shadow-2xl">
             <div className="h-16 flex items-center justify-between px-4 border-b border-white/10">
               <span className="text-base font-extrabold tracking-[0.12em] text-white">
-                STAFCENTER
+                FTK UIMSYA
               </span>
               <button
                 type="button"

@@ -12,7 +12,7 @@ import { MasterAdminGuard } from "@/components/sarpras/master-admin-guard";
 import { getPageKeyFromPathname, getPageMeta } from "@/lib/auth/permissions";
 import { useSarpras } from "@/lib/supabase/sarpras-context";
 
-const SIDEBAR_COLLAPSED_STORAGE_KEY = "stafcenter.sidebar.collapsed";
+const SIDEBAR_COLLAPSED_STORAGE_KEY = "ftkuimsya.sidebar.collapsed";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -139,7 +139,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <LoadingStateView
             message={
               authLoading
-                ? "Memeriksa sesi autentikasi StafCenter..."
+                ? "Memeriksa sesi autentikasi FTK UIMSYA..."
                 : "Mengalihkan ke halaman masuk akun staf..."
             }
           />
@@ -170,7 +170,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </span>
               <div>
                 <span className="block text-base font-bold tracking-tight text-slate-900 dark:text-white leading-none">
-                  STAFCENTER
+                  FTK UIMSYA
                 </span>
                 <span className="block text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
                   Administrasi & Sarana Prasarana Kampus

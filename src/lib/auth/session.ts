@@ -4,7 +4,7 @@ import { normalizeAllowedPages } from "@/lib/auth/permissions";
 import { SarprasPageKey, StaffRole } from "@/types/sarpras";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
-export const SESSION_COOKIE_NAME = "stafcenter_session";
+export const SESSION_COOKIE_NAME = "ftkuimsya_session";
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 const SESSION_VERIFY_TTL_MS = 30 * 1000;
 
@@ -40,7 +40,7 @@ function getSigningSecret(): string {
   if (serviceKey && !serviceKey.includes("your-")) {
     return crypto
       .createHash("sha256")
-      .update(`stafcenter-session:${serviceKey}`)
+      .update(`ftkuimsya-session:${serviceKey}`)
       .digest("hex");
   }
   if (process.env.NODE_ENV === "production") {
@@ -48,7 +48,7 @@ function getSigningSecret(): string {
   }
   return crypto
     .createHash("sha256")
-    .update("stafcenter-session:stafcenter-dev-secret")
+    .update("ftkuimsya-session:ftkuimsya-dev-secret")
     .digest("hex");
 }
 
