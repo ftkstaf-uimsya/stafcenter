@@ -233,8 +233,8 @@ jobs:
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
-            release-assets/*.apk
-            release-assets/*.exe
-            release-assets/*.msi
-            release-assets/*.dmg
-            release-assets/*.pkg
+            release-assets/**/*.apk
+            release-assets/**/*.exe
+            release-assets/**/*.msi
+            release-assets/**/*.dmg
+            release-assets/**/*.pkg
