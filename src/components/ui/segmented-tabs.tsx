@@ -16,6 +16,8 @@ interface SegmentedTabsProps<T extends string> {
   activeId: T;
   onChange: (id: T) => void;
   ariaLabel: string;
+  /** Satu baris; pembungkusnya yang menyediakan gulir ke samping. */
+  nowrap?: boolean;
 }
 
 export function SegmentedTabs<T extends string>({
@@ -23,6 +25,7 @@ export function SegmentedTabs<T extends string>({
   activeId,
   onChange,
   ariaLabel,
+  nowrap = false,
 }: SegmentedTabsProps<T>) {
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -55,7 +58,7 @@ export function SegmentedTabs<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className="inline-flex flex-wrap gap-1 p-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900"
+      className={`inline-flex ${nowrap ? "whitespace-nowrap" : "flex-wrap"} gap-1 p-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900`}
     >
       {tabs.map((tab, index) => {
         const isSelected = tab.id === activeId;

@@ -4,7 +4,9 @@ import React, { useState } from "react";
 import {
   CircleUserRound,
   Contact,
+  History,
   Info,
+  LayoutGrid,
   LifeBuoy,
   LogOut,
   Moon,
@@ -12,6 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import { HelpSettingsModal } from "@/components/bantuan/help-settings-modal";
+import { ShortcutSettingsModal } from "@/components/akun/shortcut-settings-modal";
 import { Badge } from "@/components/ui/badge";
 import { MenuList, MenuRow } from "@/components/ui/menu-row";
 import { PageHeader } from "@/components/ui/page-header";
@@ -30,6 +33,7 @@ function getInitials(name: string): string {
 export function ProfilView({ appVersion }: { appVersion: string }) {
   const { authUser, theme, toggleTheme, signOut } = useSarpras();
   const [contactModalOpen, setContactModalOpen] = useState(false);
+  const [shortcutModalOpen, setShortcutModalOpen] = useState(false);
   const isMasterAdmin = authUser?.role === "master_admin";
   const displayName = getDisplayName(authUser);
 
@@ -68,6 +72,18 @@ export function ProfilView({ appVersion }: { appVersion: string }) {
           title={theme === "light" ? "Aktifkan Tema Gelap" : "Aktifkan Tema Terang"}
           onClick={toggleTheme}
         />
+        <MenuRow
+          icon={LayoutGrid}
+          title="Atur Pintasan Beranda"
+          description="Pilih halaman yang tampil langsung di Beranda."
+          onClick={() => setShortcutModalOpen(true)}
+        />
+        <MenuRow
+          icon={History}
+          title="Riwayat Aktivitas"
+          description="Catatan peminjaman, reservasi, dan perbaikan."
+          href="/aktivitas"
+        />
         {isMasterAdmin ? (
           <MenuRow
             icon={Users}
@@ -105,6 +121,9 @@ export function ProfilView({ appVersion }: { appVersion: string }) {
         ) : null}
       </MenuList>
 
+      {shortcutModalOpen ? (
+        <ShortcutSettingsModal onClose={() => setShortcutModalOpen(false)} />
+      ) : null}
       {contactModalOpen ? (
         <HelpSettingsModal onClose={() => setContactModalOpen(false)} />
       ) : null}

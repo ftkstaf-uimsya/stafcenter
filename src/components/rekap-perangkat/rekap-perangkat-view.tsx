@@ -129,7 +129,7 @@ export function RekapPerangkatView({ section }: { section: PerangkatSection }) {
 
           {data.rows.length > 0 ? (
             <>
-              {section === "ringkasan" ? <RingkasanSection rows={data.rows} /> : null}
+              {section === "ringkasan" ? <RingkasanSection rows={data.rows} onOpenRow={setSelectedRowId} /> : null}
               {section === "checklist" ? (
                 <ChecklistSection rows={data.rows} busy={busy} mutate={mutate} onOpenRow={setSelectedRowId} />
               ) : null}

@@ -498,6 +498,8 @@ export interface WorkspacePreferences {
   pomodoro_short_min: number;
   pomodoro_long_min: number;
   widget_layout: Record<string, { x?: number; y?: number; visible?: boolean }>;
+  /** Hanya dibaca/ditulis lewat /api/beranda/shortcuts. */
+  home_shortcuts?: string[];
   updated_at?: string;
 }
 

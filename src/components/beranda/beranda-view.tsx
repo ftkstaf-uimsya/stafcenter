@@ -3,14 +3,12 @@
 import React, { useMemo } from "react";
 import Link from "next/link";
 import { ChevronRight, TriangleAlert } from "lucide-react";
-import { ActivityCard } from "@/components/beranda/activity-card";
 import { QuickActions } from "@/components/beranda/quick-actions";
 import { ServiceGrid } from "@/components/beranda/service-grid";
+import { ShortcutPanel } from "@/components/beranda/shortcut-panel";
 import { getDisplayName, getRoleLabel } from "@/lib/auth/permissions";
 import {
-  ACTIVITY_SOURCES,
   buildAttentionItems,
-  buildRecentActivity,
   formatLongDate,
   getGreeting,
   isLoanPastReturnTime,
@@ -20,7 +18,6 @@ import { useNavGroups } from "@/lib/navigation/use-nav-groups";
 import { toWibDateIso } from "@/lib/sarpras/sirkulasi-utils";
 import { useSarpras } from "@/lib/supabase/sarpras-context";
 
-const RECENT_LIMIT = 5;
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-navy dark:focus-visible:ring-sky-400";
 
@@ -28,10 +25,7 @@ export function BerandaView() {
   const {
     authUser,
     officeKitLoans,
-    bookings,
-    maintenanceLogs,
     canAccessPage,
-    isSyncingDb,
   } = useSarpras();
   const { navGroups, counts } = useNavGroups();
   const now = useNow();
@@ -51,21 +45,6 @@ export function BerandaView() {
         canAccessPage,
       }),
     [counts, officeKitLoans, now, canAccessPage]
-  );
-
-  const recentActivity = useMemo(
-    () =>
-      buildRecentActivity({
-        officeKitLoans,
-        bookings,
-        maintenanceLogs,
-        canAccessPage,
-        limit: RECENT_LIMIT,
-      }),
-    [officeKitLoans, bookings, maintenanceLogs, canAccessPage]
-  );
-  const hasActivityAccess = ACTIVITY_SOURCES.some((source) =>
-    canAccessPage(source.pageKey)
   );
 
   return (
@@ -130,37 +109,7 @@ export function BerandaView() {
         </section>
       ) : null}
 
-      {hasActivityAccess ? (
-        <section aria-labelledby="aktivitas-terbaru">
-          <div className="flex items-center justify-between gap-3">
-            <h2
-              id="aktivitas-terbaru"
-              className="text-base font-bold text-slate-900 dark:text-slate-100"
-            >
-              Aktivitas Terbaru
-            </h2>
-            <Link
-              href="/aktivitas"
-              className={`min-h-[44px] px-2 inline-flex items-center rounded-lg text-sm font-semibold text-campus-navy hover:underline dark:text-sky-400 ${FOCUS_RING}`}
-            >
-              Lihat Semua
-            </Link>
-          </div>
-          {recentActivity.length > 0 ? (
-            <ul role="list" className="mt-2 grid gap-3 lg:grid-cols-2">
-              {recentActivity.map((item) => (
-                <li key={item.key}>
-                  <ActivityCard item={item} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-2 p-4 rounded-xl border border-slate-200 bg-white text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
-              {isSyncingDb ? "Memuat aktivitas..." : "Belum ada aktivitas tercatat."}
-            </p>
-          )}
-        </section>
-      ) : null}
+      <ShortcutPanel />
     </div>
   );
 }

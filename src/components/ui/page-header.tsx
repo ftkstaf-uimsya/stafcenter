@@ -1,6 +1,9 @@
+"use client";
+
 import React from "react";
 import type { LucideIcon } from "lucide-react";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import { useIsEmbeddedPage } from "@/components/ui/embedded-page";
 
 interface PageHeaderProps {
   icon: LucideIcon;
@@ -15,6 +18,14 @@ export function PageHeader({
   description,
   actions,
 }: PageHeaderProps) {
+  const isEmbedded = useIsEmbeddedPage();
+  // Di dalam halaman lain judul dilewati (h1 sudah ada), tetapi tombol aksinya tetap dibutuhkan.
+  if (isEmbedded) {
+    return actions ? (
+      <div className="flex flex-wrap items-center gap-2.5">{actions}</div>
+    ) : null;
+  }
+
   return (
     <section className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-5 sm:p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
       <div className="flex items-start gap-4 min-w-0">

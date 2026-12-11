@@ -27,15 +27,19 @@ export async function postJson<T>(url: string, body: unknown = {}): Promise<T> {
   );
 }
 
-export async function patchJson<T>(url: string, body: unknown): Promise<T> {
+async function sendJson<T>(method: "PATCH" | "PUT", url: string, body: unknown): Promise<T> {
   return readJson<T>(
     await fetch(url, {
-      method: "PATCH",
+      method,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     })
   );
 }
+
+export const patchJson = <T>(url: string, body: unknown) => sendJson<T>("PATCH", url, body);
+
+export const putJson = <T>(url: string, body: unknown) => sendJson<T>("PUT", url, body);
 
 export async function postForm<T>(url: string, form: FormData): Promise<T> {
   return readJson<T>(await fetch(url, { method: "POST", body: form }));

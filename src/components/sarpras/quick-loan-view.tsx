@@ -47,6 +47,7 @@ import { BookingQuickRow } from "@/components/sarpras/booking-quick-row";
 import { BookingStatusBadge } from "@/components/sarpras/status-badges";
 import { ReplaceLoanItemModal } from "@/components/sarpras/replace-loan-item-modal";
 import { PageHeader } from "@/components/ui/page-header";
+import { useIsEmbeddedPage } from "@/components/ui/embedded-page";
 
 type MobileQuickTab = "form" | "borrowed" | "returned";
 type QuickDeskMode = "alat-staf" | "fasilitas";
@@ -103,6 +104,7 @@ export function QuickLoanView() {
     deleteBooking,
   } = useSarpras();
 
+  const isEmbedded = useIsEmbeddedPage();
   const canAlatStaf = canAccessPage("sirkulasi-invent");
   const canFasilitas = canAccessPage("peminjaman");
 
@@ -113,6 +115,7 @@ export function QuickLoanView() {
 
   // Sync mode from URL query (?mode=fasilitas | ?mode=alat-staf) and enforce permissions
   useEffect(() => {
+    if (isEmbedded) return;
     const syncModeFromUrl = (explicitMode?: QuickDeskMode) => {
       const paramMode =
         explicitMode ||
@@ -152,7 +155,7 @@ export function QuickLoanView() {
         handleCustomMode
       );
     };
-  }, [canAlatStaf, canFasilitas]);
+  }, [canAlatStaf, canFasilitas, isEmbedded]);
 
   const activeDeskMode: QuickDeskMode =
     deskMode === "fasilitas" && canFasilitas
@@ -168,7 +171,7 @@ export function QuickLoanView() {
     setMobileTab("form");
     setSelectedLoanId(null);
     setSelectedBookingId(null);
-    if (typeof window !== "undefined") {
+    if (!isEmbedded) {
       const url = new URL(window.location.href);
       url.searchParams.set("mode", nextMode);
       window.history.replaceState({}, "", url.toString());
@@ -397,6 +400,11 @@ export function QuickLoanView() {
     (i) => i.is_active && i.status === "Tersedia" && i.condition !== "Hilang"
   ).length;
 
+  const formPanelClass = `rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 ${
+    isEmbedded
+      ? ""
+      : "lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto"
+  }`;
   const isAlatMode = activeDeskMode === "alat-staf";
 
   return (
@@ -572,7 +580,7 @@ export function QuickLoanView() {
           left={
             <section
               aria-label="Form Pinjamkan Alat Kantor Staf ke Kelas"
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto"
+              className={formPanelClass}
             >
               <div className="pb-3 mb-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-2">
                 <div>
@@ -766,8 +774,8 @@ export function QuickLoanView() {
           rightVisibleOnMobile={mobileTab !== "form"}
           left={
             <section
-              aria-label="Form Pengajuan Peminjaman Ruangan"
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto"
+              aria-label="Form Pinjamkan Ruangan ke Kelas"
+              className={formPanelClass}
             >
               <div className="pb-3 mb-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-2">
                 <div>
@@ -776,11 +784,11 @@ export function QuickLoanView() {
                       className="w-4 h-4 text-[#1E3A5F] dark:text-sky-400 shrink-0"
                       aria-hidden="true"
                     />
-                    <span>Form Peminjaman Ruangan</span>
+                    <span>Pinjamkan Ruangan ke Kelas</span>
                   </h2>
                   <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-                    Deteksi bentrok jadwal otomatis (<em>Conflict Detection</em>)
-                    beserta dokumentasi foto bukti.
+                    Pilih kelas (DPM otomatis tercatat) lalu isi ruangan dan
+                    kegiatan.
                   </p>
                 </div>
                 <span className="px-2 py-0.5 text-[11px] font-mono font-bold rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 shrink-0">

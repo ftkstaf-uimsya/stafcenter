@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { SectionCard, StatCard } from "@/components/inventaris-ftk/shared";
+import { ProdiDetailModal } from "@/components/rekap-perangkat/prodi-detail-modal";
 import {
   DOC_LABELS,
   PERANGKAT_DOC_TYPES,
@@ -42,7 +43,13 @@ function DocProgressCell({ progress, label }: { progress: DocProgress; label: st
   );
 }
 
-export function RingkasanSection({ rows }: { rows: PerangkatRow[] }) {
+interface RingkasanSectionProps {
+  rows: PerangkatRow[];
+  onOpenRow: (rowId: string) => void;
+}
+
+export function RingkasanSection({ rows, onOpenRow }: RingkasanSectionProps) {
+  const [detailProdi, setDetailProdi] = useState<string | null>(null);
   const { prodi, total } = useMemo(() => summarizeByProdi(rows), [rows]);
   const lecturers = useMemo(() => summarizeByLecturer(rows, "ALL"), [rows]);
   const untouched = useMemo(() => {
@@ -99,10 +106,23 @@ export function RingkasanSection({ rows }: { rows: PerangkatRow[] }) {
           columns={columns}
           data={[...prodi, total]}
           rowKey={(p) => p.prodi}
+          onRowClick={(p) => setDetailProdi(p.prodi)}
           emptyTitle="Belum ada baris wajib"
           emptyDescription="Semua baris rekap periode ini ditandai tidak wajib."
         />
       </SectionCard>
+
+      {detailProdi ? (
+        <ProdiDetailModal
+          prodi={detailProdi}
+          rows={rows}
+          onClose={() => setDetailProdi(null)}
+          onOpenRow={(rowId) => {
+            setDetailProdi(null);
+            onOpenRow(rowId);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

@@ -82,10 +82,13 @@ const emptyDocProgress = (): Record<PerangkatDocType, DocProgress> => ({
   uas: { submitted: 0, required: 0 },
 });
 
+/** Nama baris total fakultas pada tabel Progres per Prodi. */
+export const ALL_PRODI_KEY = "FTK";
+
 /** Rekap per prodi dan total fakultas; hanya baris wajib yang dihitung. */
 export function summarizeByProdi(rows: PerangkatRow[]): { prodi: ProdiProgress[]; total: ProdiProgress } {
   const byProdi = new Map<string, ProdiProgress>();
-  const total: ProdiProgress = { prodi: "FTK", rows: 0, complete: 0, docs: emptyDocProgress() };
+  const total: ProdiProgress = { prodi: ALL_PRODI_KEY, rows: 0, complete: 0, docs: emptyDocProgress() };
   for (const row of rows) {
     if (!row.is_required) continue;
     const entry = byProdi.get(row.prodi) ?? { prodi: row.prodi, rows: 0, complete: 0, docs: emptyDocProgress() };
@@ -101,6 +104,24 @@ export function summarizeByProdi(rows: PerangkatRow[]): { prodi: ProdiProgress[]
     byProdi.set(row.prodi, entry);
   }
   return { prodi: [...byProdi.values()].sort((a, b) => a.prodi.localeCompare(b.prodi)), total };
+}
+
+/** Semua baris satu prodi, termasuk yang tidak wajib. */
+export function rowsForProdi(rows: PerangkatRow[], prodi: string): PerangkatRow[] {
+  return rows
+    .filter((row) => prodi === ALL_PRODI_KEY || row.prodi === prodi)
+    .sort(
+      (a, b) =>
+        a.prodi.localeCompare(b.prodi) || a.semester - b.semester || a.course_name.localeCompare(b.course_name)
+    );
+}
+
+export type CompletionFilter = "semua" | "belum" | "lengkap" | "tidak-wajib";
+
+export function filterByCompletion(rows: PerangkatRow[], filter: CompletionFilter): PerangkatRow[] {
+  if (filter === "semua") return rows;
+  if (filter === "tidak-wajib") return rows.filter((row) => !row.is_required);
+  return rows.filter((row) => row.is_required && (missingDocs(row).length === 0) === (filter === "lengkap"));
 }
 
 export interface LecturerMissingCourse {

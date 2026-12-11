@@ -17,7 +17,7 @@ File ini wajib dibaca oleh setiap agen AI (Claude, Codex, Copilot, dll.) sebelum
 | Data Master | `/sarpras/*` | Ruangan, Unit, Kelas, Dosen, Makul, Vendor, Pengurus, Referensi, Akun Staf |
 | Rekap Perangkat | `/rekap-perangkat/*` | Ringkasan, Checklist Dokumen, Per Dosen: pengumpulan RPS/RTM/Kontrak/Soal UTS/Soal UAS per pasangan makul × dosen dari Jadwal Kuliah; unggah PDF/DOC/DOCX ≤ 4 MB, impor/ekspor Excel lewat `/api/rekap-perangkat/*` |
 | Tugas Akhir | `/tugas-akhir`, `/tugas-akhir/pendaftaran` | Rekap Mahasiswa (status seminar, ujian TA, validasi ijazah; impor/ekspor Excel) dan pemeriksaan Pendaftaran Seminar, lewat `/api/tugas-akhir/*` |
-| Beranda & Personal | `/beranda`, `/profil`, `/bantuan`, `/aktivitas` | Halaman awal semua staf (aksi cepat, grid layanan, perlu tindakan, aktivitas terbaru), profil & tema, pusat bantuan dengan kontak yang diatur Master Admin (`/api/bantuan/settings`), riwayat aktivitas |
+| Beranda & Personal | `/beranda`, `/profil`, `/bantuan`, `/aktivitas` | Halaman awal semua staf (aksi cepat, grid layanan, perlu tindakan, pintasan halaman pilihan staf lewat `/api/beranda/shortcuts`), profil & tema, pusat bantuan dengan kontak yang diatur Master Admin (`/api/bantuan/settings`), riwayat aktivitas |
 | Publik | `/scan/[code]` | Halaman detail barang dari stiker QR, tanpa data pribadi sensitif |
 | Publik (mahasiswa) | `/daftar-ta`, `/cek-status-ta` | Formulir pendaftaran seminar (8 berkas JPG) dan cek status dengan NIM + NIS |
 

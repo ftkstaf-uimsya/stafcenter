@@ -6,6 +6,7 @@ import {
   groupActivityByDate,
   isLoanPastReturnTime,
 } from "../src/lib/beranda/home-data";
+import { parseShortcutIds, resolveShortcuts } from "../src/lib/beranda/shortcuts";
 import { parseHelpSettings } from "../src/lib/bantuan/help-settings";
 import { buildNavGroups, countGroupAlerts, getActiveGroupKey } from "../src/lib/navigation/nav-config";
 import { INITIAL_BOOKINGS, INITIAL_MAINTENANCE_LOGS, INITIAL_OFFICE_KIT_LOANS } from "../src/lib/supabase/seed-data";
@@ -88,6 +89,75 @@ test.describe("Beranda", () => {
   test("API kontak bantuan menolak permintaan tanpa sesi", async ({ request }) => {
     expect((await request.get("/api/bantuan/settings")).status()).toBe(401);
     expect((await request.patch("/api/bantuan/settings", { data: {} })).status()).toBe(401);
+  });
+});
+
+test.describe("Pintasan Beranda", () => {
+  // Penyimpanan ditiru di browser agar pintasan akun sungguhan tidak berubah.
+  async function mockShortcuts(page: Page, initial: string[]) {
+    let saved = initial;
+    await page.route("**/api/beranda/shortcuts", async (route) => {
+      if (route.request().method() === "PUT") saved = route.request().postDataJSON().shortcuts;
+      await route.fulfill({ json: { shortcuts: saved } });
+    });
+  }
+
+  test("Mulai kosong, dipilih lewat Atur Pintasan, lalu dipindah dengan switch", async ({ page }) => {
+    await mockShortcuts(page, []);
+    await openPage(page, "/beranda");
+    await expect(page.getByRole("heading", { name: "Aktivitas Terbaru" })).toHaveCount(0);
+    const panel = page.getByRole("region", { name: "Pintasan" });
+    await panel.getByRole("button", { name: "Atur Pintasan" }).click();
+
+    const dialog = page.getByRole("dialog", { name: "Atur Pintasan Beranda" });
+    const boxes = dialog.getByRole("checkbox");
+    await expect(boxes.first()).toBeVisible();
+    test.skip((await boxes.count()) < 5, "Akun ini punya kurang dari 5 halaman pintasan.");
+    for (let i = 0; i < 4; i += 1) await boxes.nth(i).check();
+    await expect(dialog.getByText("4/4")).toBeVisible();
+    await expect(boxes.nth(4)).toBeDisabled();
+
+    await dialog.getByRole("checkbox", { name: "Inventaris FTK" }).uncheck();
+    await dialog.getByRole("checkbox", { name: "Rekap Perangkat" }).uncheck();
+    await expect(boxes.nth(4)).toBeEnabled();
+    await dialog.getByRole("button", { name: "Naikkan Jadwal Kuliah" }).click();
+    await dialog.getByRole("button", { name: "Simpan" }).click();
+    await expect(dialog).toHaveCount(0);
+
+    const tabs = panel.getByRole("tablist", { name: "Pilih pintasan" }).getByRole("tab");
+    await expect(tabs).toHaveText(["Jadwal Kuliah", "Pinjam Cepat"]);
+    await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
+
+    await tabs.nth(1).click();
+    const loanPanel = panel.getByRole("tabpanel", { name: "Pinjam Cepat" });
+    const search = loanPanel.getByRole("textbox").or(loanPanel.getByRole("searchbox")).last();
+    await search.fill("uji pindah tab");
+    await tabs.first().click();
+    await expect(loanPanel).toBeHidden();
+    await tabs.nth(1).click();
+    await expect(search).toHaveValue("uji pindah tab");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expect(page).toHaveURL(/\/beranda$/);
+
+    await page.reload();
+    await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
+    await panel.getByRole("link", { name: "Buka Halaman Penuh" }).click();
+    await expect(page).toHaveURL(/\/pinjam-cepat/);
+  });
+
+  test("Bisa diatur dari Profil dan galat server ditampilkan", async ({ page }) => {
+    await page.route("**/api/beranda/shortcuts", (route) =>
+      route.fulfill({ status: 503, json: { error: "Pintasan belum aktif: jalankan migrasi 022." } })
+    );
+    await openPage(page, "/profil");
+    await expect(page.getByRole("link", { name: /Riwayat Aktivitas/ })).toHaveAttribute("href", "/aktivitas");
+    await page.getByRole("button", { name: /Atur Pintasan Beranda/ }).click();
+    await expect(page.getByRole("dialog").getByText(/jalankan migrasi 022/)).toBeVisible();
+  });
+
+  test("API pintasan menolak permintaan tanpa sesi", async ({ request }) => {
+    expect((await request.get("/api/beranda/shortcuts")).status()).toBe(401);
+    expect((await request.put("/api/beranda/shortcuts", { data: { shortcuts: [] } })).status()).toBe(401);
   });
 });
 
@@ -208,6 +278,21 @@ test.describe("Logika Beranda", () => {
     const onlyBookings = buildRecentActivity({ ...sources, canAccessPage: (key) => key === "peminjaman" });
     expect(new Set(onlyBookings.map((item) => item.kind))).toEqual(new Set(["reservasi"]));
     expect(buildRecentActivity({ ...sources, canAccessPage: allow, limit: 2 })).toHaveLength(2);
+  });
+
+  test("Pintasan divalidasi: maksimal 4, unik, dikenal, dan diizinkan", () => {
+    const valid = ["jadwal-kuliah", "pinjam-cepat"];
+    expect(parseShortcutIds(valid, allow)).toEqual({ ok: true, ids: valid });
+    expect(parseShortcutIds([], allow).ok).toBe(true);
+    expect(parseShortcutIds("jadwal-kuliah", allow).ok).toBe(false);
+    expect(parseShortcutIds(["jadwal-kuliah", "jadwal-kuliah"], allow).ok).toBe(false);
+    expect(parseShortcutIds(["tidak-ada"], allow).ok).toBe(false);
+    expect(
+      parseShortcutIds([...valid, "rekap-perangkat", "persetujuan-tte", "dashboard-sarpras"], allow).ok
+    ).toBe(false);
+    const onlyLoans = (key: string) => key === "peminjaman";
+    expect(parseShortcutIds(valid, onlyLoans).ok).toBe(false);
+    expect(resolveShortcuts(valid, onlyLoans).map(({ id }) => id)).toEqual(["pinjam-cepat"]);
   });
 
   test("Grup aktif dan jumlah badge grup", () => {

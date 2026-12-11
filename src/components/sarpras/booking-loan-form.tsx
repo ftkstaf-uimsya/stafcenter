@@ -13,8 +13,10 @@ import {
   X,
 } from "lucide-react";
 import { useSarpras } from "@/lib/supabase/sarpras-context";
+import { defaultBookingEnd, roundDownToFiveMinutes } from "@/lib/sarpras/booking-time";
 import {
   formatClassOptionLabel,
+  getCurrentWibTimeHHMM,
   useTodayWibIso,
 } from "@/lib/sarpras/sirkulasi-utils";
 import { compressPhotoIfNeeded } from "@/lib/media/compress-image";
@@ -63,8 +65,11 @@ export function BookingLoanForm({
   const [activityName, setActivityName] = useState("");
   const [bookingDate, setBookingDate] = useState(todayWibIso);
   const [bookingDateDirty, setBookingDateDirty] = useState(false);
-  const [startTime, setStartTime] = useState("13:00");
-  const [endTime, setEndTime] = useState("15:00");
+  // Jam diisi saat kelas dipilih; yang sudah diubah staf tidak ditimpa lagi.
+  const [startTime, setStartTime] = useState("");
+  const [endTime, setEndTime] = useState("");
+  const [startTimeDirty, setStartTimeDirty] = useState(false);
+  const [endTimeDirty, setEndTimeDirty] = useState(false);
   const [initialStatus, setInitialStatus] =
     useState<DeskBookingInitialStatus>("Menunggu Persetujuan");
 
@@ -123,6 +128,11 @@ export function BookingLoanForm({
     setBookingPhotoPreview(null);
   };
 
+  const applyStartTime = (time: string) => {
+    setStartTime(time);
+    if (time && !endTimeDirty) setEndTime(defaultBookingEnd(time));
+  };
+
   const handleClassChange = (id: string) => {
     setSelectedClassId(id);
     const cls = academicClasses.find((c) => c.id === id);
@@ -131,6 +141,9 @@ export function BookingLoanForm({
     setBorrowerPhone(cls.dpm_phone && cls.dpm_phone !== "-" ? cls.dpm_phone : "");
     if (cls.default_room_id) {
       setRoomId(cls.default_room_id);
+    }
+    if (!startTimeDirty) {
+      applyStartTime(roundDownToFiveMinutes(getCurrentWibTimeHHMM()));
     }
   };
 
@@ -143,8 +156,10 @@ export function BookingLoanForm({
     setActivityName("");
     setBookingDate(todayWibIso);
     setBookingDateDirty(false);
-    setStartTime("13:00");
-    setEndTime("15:00");
+    setStartTime("");
+    setEndTime("");
+    setStartTimeDirty(false);
+    setEndTimeDirty(false);
     setInitialStatus("Menunggu Persetujuan");
     setConflictError("");
     if (!keepSuccessNotice) {
@@ -235,6 +250,14 @@ export function BookingLoanForm({
     onSuccess?.();
   };
 
+  // Langkah form diturunkan dari isian, sama seperti form Alat Kantor Staf.
+  const showBorrowerStep = Boolean(selectedClass);
+  const showScheduleStep =
+    showBorrowerStep &&
+    borrowerName.trim() !== "" &&
+    roomId !== "" &&
+    activityName.trim() !== "";
+
   return (
     <>
       <form onSubmit={handleBookingSubmit} className="space-y-4">
@@ -289,197 +312,214 @@ export function BookingLoanForm({
           }))}
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <Input
-            label="Nama Lengkap Peminjam *"
-            placeholder="Terisi otomatis dari DPM kelas"
-            value={borrowerName}
-            onChange={(e) => setBorrowerName(e.target.value)}
-            required
-          />
-          <Select
-            label="Pilih Ruangan Kampus *"
-            value={roomId}
-            onChange={(e) => setRoomId(e.target.value)}
-            options={rooms.map((r) => ({
-              value: r.id,
-              label: `${r.code} - ${r.name} (Kap. ${r.capacity})`,
-            }))}
-          />
-        </div>
+        {showBorrowerStep ? (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Input
+                label="Nama Lengkap Peminjam *"
+                placeholder="Terisi otomatis dari DPM kelas"
+                value={borrowerName}
+                onChange={(e) => setBorrowerName(e.target.value)}
+                required
+              />
+              <Select
+                label="Pilih Ruangan Kampus *"
+                value={roomId}
+                onChange={(e) => setRoomId(e.target.value)}
+                options={rooms.map((r) => ({
+                  value: r.id,
+                  label: `${r.code} - ${r.name} (Kap. ${r.capacity})`,
+                }))}
+              />
+            </div>
 
-        <Input
-          label="Nama Kegiatan / Acara *"
-          placeholder="Contoh: Seminar Kelas / Praktikum Pengganti"
-          value={activityName}
-          onChange={(e) => setActivityName(e.target.value)}
-          required
-        />
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <Input
-            label="Tanggal Penggunaan *"
-            type="date"
-            value={bookingDate}
-            onChange={(e) => {
-              setBookingDateDirty(true);
-              setBookingDate(e.target.value);
-            }}
-            required
-          />
-          <Input
-            label="Jam Mulai *"
-            type="time"
-            value={startTime}
-            onChange={(e) => setStartTime(e.target.value)}
-            required
-          />
-          <Input
-            label="Jam Selesai *"
-            type="time"
-            value={endTime}
-            onChange={(e) => setEndTime(e.target.value)}
-            required
-          />
-        </div>
-
-        <RoomScheduleNotice
-          roomId={roomId}
-          slot={{ date: bookingDate, start: startTime, end: endTime }}
-          excludeClassId={selectedClassId}
-        />
-
-        {mode === "inline" ? (
-          <Select
-            label="Status Awal Loket *"
-            value={initialStatus}
-            onChange={(e) =>
-              setInitialStatus(e.target.value as DeskBookingInitialStatus)
-            }
-            options={[
-              {
-                value: "Menunggu Persetujuan",
-                label: "Menunggu Persetujuan (Baku)",
-              },
-              {
-                value: "Disetujui",
-                label: "Langsung Disetujui",
-              },
-              {
-                value: "Sedang Dipinjam",
-                label: "Langsung Sedang Dipinjam (Serah Terima)",
-              },
-            ]}
-          />
+            <Input
+              label="Nama Kegiatan / Acara *"
+              placeholder="Contoh: Seminar Kelas / Praktikum Pengganti"
+              value={activityName}
+              onChange={(e) => setActivityName(e.target.value)}
+              autoFocus
+              required
+            />
+          </>
         ) : null}
 
-        {/* Input Foto Bukti Peminjaman / Serah Terima (Opsional) */}
-        <div className="p-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/60 space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                Foto Bukti Peminjaman (Opsional)
-              </p>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                Dokumentasi ruangan atau kunci yang dipinjam
-                (JPG/PNG/WEBP, otomatis dikompres).
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <input
-                ref={galleryPhotoInputRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
+        {showScheduleStep ? (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <Input
+                label="Tanggal Penggunaan *"
+                type="date"
+                value={bookingDate}
                 onChange={(e) => {
-                  handlePickPhoto(e.target.files?.[0] || null);
-                  e.target.value = "";
+                  setBookingDateDirty(true);
+                  setBookingDate(e.target.value);
                 }}
+                required
               />
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => galleryPhotoInputRef.current?.click()}
-              >
-                <ImagePlus className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Pilih Foto</span>
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setCameraPhotoModalOpen(true)}
-              >
-                <Camera className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Ambil Foto</span>
-              </Button>
-            </div>
-          </div>
-
-          {bookingPhotoPreview && bookingPhotoFile ? (
-            <div className="flex items-center gap-3 p-2 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={bookingPhotoPreview}
-                alt="Pratinjau foto peminjaman fasilitas"
-                className="w-16 h-16 rounded object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+              <Input
+                label="Jam Mulai *"
+                type="time"
+                value={startTime}
+                onChange={(e) => {
+                  setStartTimeDirty(true);
+                  applyStartTime(e.target.value);
+                }}
+                required
               />
-              <div className="min-w-0 flex-1 text-xs">
-                <p className="font-semibold text-slate-900 dark:text-slate-100 truncate">
-                  {bookingPhotoFile.name}
-                </p>
-                <p className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
-                  {Math.max(1, Math.round(bookingPhotoFile.size / 1024))} KB
-                </p>
-              </div>
-              <Button
-                type="button"
-                variant="danger"
-                size="sm"
-                onClick={handleClearPhoto}
-                aria-label="Hapus foto peminjaman"
-              >
-                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Hapus</span>
-              </Button>
+              <Input
+                label="Jam Selesai *"
+                type="time"
+                value={endTime}
+                onChange={(e) => {
+                  setEndTimeDirty(true);
+                  setEndTime(e.target.value);
+                }}
+                required
+              />
             </div>
-          ) : null}
-        </div>
 
-        {/* Kolom WA Tersembunyi (Dibuka saat klik tombol WA) */}
-        {showWhatsappInput ? (
-          <div className="p-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/60">
-            <Input
-              label="Nomor WhatsApp / Telepon Aktif (Opsional)"
-              placeholder="Contoh: 0813-2211-9001"
-              value={borrowerPhone}
-              onChange={(e) => setBorrowerPhone(e.target.value)}
+            <RoomScheduleNotice
+              roomId={roomId}
+              slot={{ date: bookingDate, start: startTime, end: endTime }}
+              excludeClassId={selectedClassId}
             />
-          </div>
+
+            {mode === "inline" ? (
+              <Select
+                label="Status Awal Loket *"
+                value={initialStatus}
+                onChange={(e) =>
+                  setInitialStatus(e.target.value as DeskBookingInitialStatus)
+                }
+                options={[
+                  {
+                    value: "Menunggu Persetujuan",
+                    label: "Menunggu Persetujuan (Baku)",
+                  },
+                  {
+                    value: "Disetujui",
+                    label: "Langsung Disetujui",
+                  },
+                  {
+                    value: "Sedang Dipinjam",
+                    label: "Langsung Sedang Dipinjam (Serah Terima)",
+                  },
+                ]}
+              />
+            ) : null}
+
+            {/* Input Foto Bukti Peminjaman / Serah Terima (Opsional) */}
+            <div className="p-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/60 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                    Foto Bukti Peminjaman (Opsional)
+                  </p>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                    Dokumentasi ruangan atau kunci yang dipinjam
+                    (JPG/PNG/WEBP, otomatis dikompres).
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    ref={galleryPhotoInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      handlePickPhoto(e.target.files?.[0] || null);
+                      e.target.value = "";
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => galleryPhotoInputRef.current?.click()}
+                  >
+                    <ImagePlus className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Pilih Foto</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setCameraPhotoModalOpen(true)}
+                  >
+                    <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Ambil Foto</span>
+                  </Button>
+                </div>
+              </div>
+
+              {bookingPhotoPreview && bookingPhotoFile ? (
+                <div className="flex items-center gap-3 p-2 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={bookingPhotoPreview}
+                    alt="Pratinjau foto peminjaman fasilitas"
+                    className="w-16 h-16 rounded object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+                  />
+                  <div className="min-w-0 flex-1 text-xs">
+                    <p className="font-semibold text-slate-900 dark:text-slate-100 truncate">
+                      {bookingPhotoFile.name}
+                    </p>
+                    <p className="text-[11px] font-mono text-slate-600 dark:text-slate-400">
+                      {Math.max(1, Math.round(bookingPhotoFile.size / 1024))} KB
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="danger"
+                    size="sm"
+                    onClick={handleClearPhoto}
+                    aria-label="Hapus foto peminjaman"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Hapus</span>
+                  </Button>
+                </div>
+              ) : null}
+            </div>
+
+            {/* Kolom WA Tersembunyi (Dibuka saat klik tombol WA) */}
+            {showWhatsappInput ? (
+              <div className="p-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/60">
+                <Input
+                  label="Nomor WhatsApp / Telepon Aktif (Opsional)"
+                  placeholder="Contoh: 0813-2211-9001"
+                  value={borrowerPhone}
+                  onChange={(e) => setBorrowerPhone(e.target.value)}
+                />
+              </div>
+            ) : null}
+          </>
         ) : null}
 
         <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
-          <Button
-            type="button"
-            variant="outline"
-            aria-expanded={showWhatsappInput}
-            aria-label={
-              borrowerPhone.trim() && borrowerPhone.trim() !== "-"
-                ? "WA (Nomor WhatsApp sudah terisi)"
-                : "WA (Tampilkan kolom nomor WhatsApp)"
-            }
-            onClick={() => setShowWhatsappInput((prev) => !prev)}
-          >
-            <Phone className="w-4 h-4" aria-hidden="true" />
-            <span>WA</span>
-            {borrowerPhone.trim() && borrowerPhone.trim() !== "-" ? (
-              <span
-                aria-hidden="true"
-                className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400"
-              />
-            ) : null}
-          </Button>
+          {showScheduleStep ? (
+            <Button
+              type="button"
+              variant="outline"
+              aria-expanded={showWhatsappInput}
+              aria-label={
+                borrowerPhone.trim() && borrowerPhone.trim() !== "-"
+                  ? "WA (Nomor WhatsApp sudah terisi)"
+                  : "WA (Tampilkan kolom nomor WhatsApp)"
+              }
+              onClick={() => setShowWhatsappInput((prev) => !prev)}
+            >
+              <Phone className="w-4 h-4" aria-hidden="true" />
+              <span>WA</span>
+              {borrowerPhone.trim() && borrowerPhone.trim() !== "-" ? (
+                <span
+                  aria-hidden="true"
+                  className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400"
+                />
+              ) : null}
+            </Button>
+          ) : null}
 
           {mode === "modal" && onCancel ? (
             <Button
@@ -501,14 +541,16 @@ export function BookingLoanForm({
               <span>Reset Form</span>
             </Button>
           )}
-          <Button type="submit" variant="primary" disabled={submittingBooking}>
-            <CalendarPlus className="w-4 h-4" aria-hidden="true" />
-            <span>
-              {submittingBooking
-                ? "Menyimpan & Mengunggah Foto..."
-                : "Validasi & Simpan Reservasi"}
-            </span>
-          </Button>
+          {showScheduleStep ? (
+            <Button type="submit" variant="primary" disabled={submittingBooking}>
+              <CalendarPlus className="w-4 h-4" aria-hidden="true" />
+              <span>
+                {submittingBooking
+                  ? "Menyimpan & Mengunggah Foto..."
+                  : "Validasi & Simpan Reservasi"}
+              </span>
+            </Button>
+          ) : null}
         </div>
       </form>
 
