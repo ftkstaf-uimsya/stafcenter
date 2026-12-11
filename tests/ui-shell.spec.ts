@@ -48,8 +48,9 @@ test.describe("Shell & Pola Halaman (Redesign Phase 10)", () => {
     await expect(
       page.getByRole("tab", { name: /Sumber Dana \(\d+\)/ })
     ).toHaveAttribute("aria-selected", "true");
+    // Saat tabel kosong, tombol yang sama juga tampil di dalam tabel
     await expect(
-      page.getByRole("button", { name: /Tambah Sumber Dana/ })
+      page.getByRole("button", { name: /Tambah Sumber Dana/ }).first()
     ).toBeVisible();
   });
 
@@ -59,6 +60,10 @@ test.describe("Shell & Pola Halaman (Redesign Phase 10)", () => {
       name: "Navigasi Utama FTK UIMSYA",
     });
     const groupToggle = sidebar.getByRole("button", { name: /^Tugas Akhir/ });
+    // Grup sidebar baru dirender setelah sesi dimuat; tunggu dulu agar tes tidak salah dilewati
+    await expect(
+      sidebar.getByRole("button", { name: /^Data Master/ })
+    ).toBeVisible();
     test.skip(
       (await groupToggle.count()) === 0,
       "Akun ini tidak punya akses menu Tugas Akhir."

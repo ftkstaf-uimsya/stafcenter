@@ -203,20 +203,39 @@ test.describe("FTK UIMSYA E2E Verification (Non-Destructive)", () => {
       .getByRole("button", { name: /Pinjamkan Alat ke Kelas/i })
       .click();
 
-    await page.getByRole("button", { name: /Scan Kamera/i }).click();
+    // Formulir bertahap: langkah berikutnya baru tampil setelah langkah sebelumnya terisi
+    const loanDialog = page.getByRole("dialog", {
+      name: "Pinjamkan Alat Kantor Staf ke Kelas",
+    });
+    const scanBtn = loanDialog.getByRole("button", { name: "Scan Kamera" });
+    const takePhotoBtn = loanDialog.getByRole("button", { name: "Ambil Foto" });
+    await expect(scanBtn).toHaveCount(0);
+    await loanDialog
+      .getByRole("combobox", { name: /Pilih Kelas Mahasiswa/i })
+      .click();
+    await page.getByRole("option").first().click();
+    await loanDialog
+      .getByLabel("Nama Perwakilan Mahasiswa *")
+      .fill("Uji Playwright");
+
+    await scanBtn.click();
     await expect(
       page.getByText(/Scan QR Code Barang Kantor Staf/i)
     ).toBeVisible();
     await page.getByRole("button", { name: /Selesai Scan/i }).click();
 
-    await page.getByRole("button", { name: /Ambil Foto/i }).click();
+    await expect(takePhotoBtn).toHaveCount(0);
+    await loanDialog.getByRole("checkbox").first().check();
+    await takePhotoBtn.click();
     const videoEl = page.locator("video");
     await expect(videoEl).toBeVisible();
     await page
       .getByRole("button", { name: "Batal", exact: true })
       .last()
       .click();
-    await page.getByRole("button", { name: "Batal", exact: true }).click();
+    await expect(videoEl).toHaveCount(0);
+    await loanDialog.getByRole("button", { name: "Batal", exact: true }).click();
+    await expect(loanDialog).toHaveCount(0);
   });
 
   test("7. Sub-menu Pinjam Cepat: Split Layout 2 Kolom, Pencarian Fleksibel, Mobile 375px & Tema Gelap", async ({
@@ -265,7 +284,7 @@ test.describe("FTK UIMSYA E2E Verification (Non-Destructive)", () => {
       page.getByRole("heading", { name: "DIKEMBALIKAN" })
     ).toBeVisible();
 
-    // Pastikan kotak review kelas dan input Tanggal/Jam Ambil tidak ada lagi, sementara tombol WA & preset lebar tersedia
+    // Pastikan kotak review kelas dan input Tanggal/Jam Ambil tidak ada lagi, sementara preset lebar tersedia
     await expect(page.getByText(/WA DPM:/i)).toHaveCount(0);
     await expect(page.getByLabel("Tanggal *")).toHaveCount(0);
     await expect(page.getByLabel("Jam Ambil *")).toHaveCount(0);
@@ -276,19 +295,10 @@ test.describe("FTK UIMSYA E2E Verification (Non-Destructive)", () => {
       page.getByRole("button", { name: "Fokus Antrean" })
     ).toBeVisible();
 
-    const waBtn = page.getByRole("button", { name: /^WA/i }).first();
-    await expect(waBtn).toBeVisible();
-    await expect(
-      page.getByLabel(/Nomor WhatsApp \/ Telepon Aktif/i)
-    ).toHaveCount(0);
-    await waBtn.click();
-    await expect(
-      page.getByLabel(/Nomor WhatsApp \/ Telepon Aktif/i)
-    ).toBeVisible();
-    await waBtn.click();
-    await expect(
-      page.getByLabel(/Nomor WhatsApp \/ Telepon Aktif/i)
-    ).toHaveCount(0);
+    // Formulir bertahap: tombol WA baru muncul setelah kelas dipilih
+    const waBtn = page.getByRole("button", { name: /^WA \(/ });
+    const waInput = page.getByLabel(/Nomor WhatsApp \/ Telepon Aktif/i);
+    await expect(waBtn).toHaveCount(0);
 
     // Uji pencarian fleksibel di dropdown Pilih Kelas Mahasiswa tanpa tanda hubung
     const classCombo = page.getByRole("combobox", {
@@ -313,7 +323,14 @@ test.describe("FTK UIMSYA E2E Verification (Non-Destructive)", () => {
         page.getByRole("option", { name: new RegExp(hyphenCode) }).first()
       ).toBeVisible();
     }
-    await page.keyboard.press("Escape");
+    await page.getByRole("option").first().click();
+
+    await expect(waBtn).toBeVisible();
+    await expect(waInput).toHaveCount(0);
+    await waBtn.click();
+    await expect(waInput).toBeVisible();
+    await waBtn.click();
+    await expect(waInput).toHaveCount(0);
 
     // Uji toggle tema Gelap -> Terang
     await page.getByRole("button", { name: "Buka menu akun" }).click();
@@ -357,13 +374,14 @@ test.describe("FTK UIMSYA E2E Verification (Non-Destructive)", () => {
       page.getByRole("heading", { name: /Pinjamkan Alat Kantor Staf ke Kelas/i })
     ).toBeVisible();
 
-    // Switch mode ke Ruangan & Alat Portabel di Pinjam Cepat
+    // Switch mode ke Ruangan di Pinjam Cepat
     await page.setViewportSize({ width: 1280, height: 720 });
     await page
-      .getByRole("button", { name: /Ruangan & Alat Portabel/i })
+      .getByRole("group", { name: "Switch mode pengelolaan Pinjam Cepat" })
+      .getByRole("button", { name: /^Ruangan/ })
       .click();
     await expect(
-      page.getByRole("heading", { name: /Pinjam Cepat Ruangan & Alat Portabel/i })
+      page.getByRole("heading", { name: "Pinjam Cepat Ruangan" })
     ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: /ANTREAN & SEDANG DIPINJAM/i })
@@ -374,8 +392,10 @@ test.describe("FTK UIMSYA E2E Verification (Non-Destructive)", () => {
 
     // Uji modal Peminjaman & Reservasi juga memiliki tombol foto bukti & kamera live
     await page.goto("/sarpras/peminjaman");
+    // Saat tabel kosong, tombol yang sama juga tampil di dalam tabel
     await page
       .getByRole("button", { name: /Ajukan Peminjaman Baru/i })
+      .first()
       .click();
     await expect(
       page.getByText(/Foto Bukti Peminjaman \(Opsional\)/i)
