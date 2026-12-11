@@ -31,7 +31,7 @@ export function invalidateStaffSessionCache(staffId?: string): void {
   }
 }
 
-function getSigningSecret(): string {
+export function getSigningSecret(): string {
   const explicit = process.env.AUTH_SESSION_SECRET;
   if (explicit && explicit.length >= 16) {
     return explicit;

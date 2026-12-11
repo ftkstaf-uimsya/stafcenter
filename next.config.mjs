@@ -2,6 +2,20 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  async redirects() {
+    return [
+      {
+        source: "/tugas-akhir/skripsi/:path*",
+        destination: "/tugas-akhir",
+        permanent: true,
+      },
+      {
+        source: "/tugas-akhir/artikel-jurnal/:path*",
+        destination: "/tugas-akhir",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

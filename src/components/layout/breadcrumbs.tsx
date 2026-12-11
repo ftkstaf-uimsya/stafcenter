@@ -54,26 +54,8 @@ const ROUTE_META: Record<
     label: "Pemeliharaan & Laporan Kerusakan",
   },
   "/sarpras/bhp": { group: "SAPRAS", label: "Barang Habis Pakai (ATK)" },
-  "/tugas-akhir/skripsi/proposal": {
-    group: "Tugas Akhir",
-    subgroup: "Skripsi",
-    label: "Proposal",
-  },
-  "/tugas-akhir/skripsi/sidang": {
-    group: "Tugas Akhir",
-    subgroup: "Skripsi",
-    label: "Sidang",
-  },
-  "/tugas-akhir/artikel-jurnal/proposal": {
-    group: "Tugas Akhir",
-    subgroup: "Artikel Jurnal",
-    label: "Proposal",
-  },
-  "/tugas-akhir/artikel-jurnal/sidang": {
-    group: "Tugas Akhir",
-    subgroup: "Artikel Jurnal",
-    label: "Sidang",
-  },
+  "/tugas-akhir": { group: "Tugas Akhir", label: "Rekap" },
+  "/tugas-akhir/pendaftaran": { group: "Tugas Akhir", label: "Pendaftaran" },
   "/tata-usaha/persuratan": {
     group: "Tata Usaha",
     subgroup: "Persuratan",

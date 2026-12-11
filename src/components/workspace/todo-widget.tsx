@@ -41,8 +41,7 @@ export function TodoWidget({
   onClearDone,
   onSetFocusTask,
 }: TodoWidgetProps) {
-  const { officeKitLoans, bookings, maintenanceLogs, thesisWorkflows } =
-    useSarpras();
+  const { officeKitLoans, bookings, maintenanceLogs } = useSarpras();
   const [draft, setDraft] = useState("");
   const [showCampusQueue, setShowCampusQueue] = useState(false);
 
@@ -122,24 +121,8 @@ export function TodoWidget({
       if (items.length >= 10) break;
     }
 
-    for (const tw of thesisWorkflows) {
-      if (
-        tw.schedule_date === todayIso &&
-        tw.board_column !== "selesai_arsip" &&
-        !existingRefs.has(`ta:${tw.id}`)
-      ) {
-        items.push({
-          refId: `ta:${tw.id}`,
-          source: "thesis",
-          label: `Siapkan ${tw.stage} ${tw.student_name} (${tw.schedule_start_time || "hari ini"})`,
-          badge: "Tugas Akhir",
-        });
-      }
-      if (items.length >= 12) break;
-    }
-
     return items;
-  }, [bookings, maintenanceLogs, officeKitLoans, thesisWorkflows, todayIso, todos]);
+  }, [bookings, maintenanceLogs, officeKitLoans, todayIso, todos]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

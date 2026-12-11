@@ -9,10 +9,10 @@ import {
   ClipboardList,
   ClipboardPlus,
   Database,
-  FileText,
   FolderCheck,
   GraduationCap,
   HardHat,
+  Inbox,
   Landmark,
   LayoutDashboard,
   LayoutTemplate,
@@ -20,13 +20,10 @@ import {
   type LucideIcon,
   Mail,
   Monitor,
-  Newspaper,
   Package,
   PieChart,
-  Presentation,
   QrCode,
   School,
-  ScrollText,
   Send,
   ShieldCheck,
   Signature,
@@ -82,10 +79,7 @@ export interface NavCounts {
   campusOfficials: number;
   campusUnits: number;
   maintenanceVendors: number;
-  skripsiProposal: number;
-  skripsiSidang: number;
-  artikelProposal: number;
-  artikelSidang: number;
+  taPendaftaranMenunggu: number;
 }
 
 interface BuildNavInput {
@@ -246,70 +240,22 @@ export function buildNavGroups({
     }),
   ];
 
-  const thesisParent = (
-    key: string,
-    label: string,
-    icon: LucideIcon,
-    basePath: string,
-    proposal: { pageKey: SarprasPageKey; count: number; shortLabel: string },
-    sidang: { pageKey: SarprasPageKey; count: number; shortLabel: string }
-  ): NavEntry[] => {
-    const children: NavLinkItem[] = [
-      ...link(proposal.pageKey, {
-        href: `${basePath}/proposal`,
-        label: "Proposal",
-        shortLabel: proposal.shortLabel,
-        icon: FileText,
-        badgeCount: positive(proposal.count),
-        badgeTone: "warning",
-      }),
-      ...link(sidang.pageKey, {
-        href: `${basePath}/sidang`,
-        label: "Sidang",
-        shortLabel: sidang.shortLabel,
-        icon: Presentation,
-        badgeCount: positive(sidang.count),
-        badgeTone: "info",
-      }),
-    ];
-    return children.length > 0
-      ? [{ key, label, icon, activePrefix: basePath, children }]
-      : [];
-  };
-
   const tugasAkhirEntries: NavEntry[] = [
-    ...thesisParent(
-      "skripsi",
-      "Skripsi",
-      ScrollText,
-      "/tugas-akhir/skripsi",
-      {
-        pageKey: "ta-skripsi-proposal",
-        count: counts.skripsiProposal,
-        shortLabel: "Prop. Skripsi",
-      },
-      {
-        pageKey: "ta-skripsi-sidang",
-        count: counts.skripsiSidang,
-        shortLabel: "Sidang Skripsi",
-      }
-    ),
-    ...thesisParent(
-      "artikel-jurnal",
-      "Artikel Jurnal",
-      Newspaper,
-      "/tugas-akhir/artikel-jurnal",
-      {
-        pageKey: "ta-artikel-proposal",
-        count: counts.artikelProposal,
-        shortLabel: "Prop. Artikel",
-      },
-      {
-        pageKey: "ta-artikel-sidang",
-        count: counts.artikelSidang,
-        shortLabel: "Sidang Artikel",
-      }
-    ),
+    ...link("ta-rekap", {
+      href: "/tugas-akhir",
+      label: "Rekap",
+      shortLabel: "Rekap TA",
+      icon: ClipboardList,
+      exactMatch: true,
+    }),
+    ...link("ta-pendaftaran", {
+      href: "/tugas-akhir/pendaftaran",
+      label: "Pendaftaran",
+      shortLabel: "Pendaftaran",
+      icon: Inbox,
+      badgeCount: positive(counts.taPendaftaranMenunggu),
+      badgeTone: "warning",
+    }),
   ];
 
   const persuratanChildren: NavLinkItem[] = [

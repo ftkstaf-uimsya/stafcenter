@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getVerifiedServerSession } from "@/lib/auth/session";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { loadTaBootstrap } from "@/lib/tugas-akhir/data";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +44,7 @@ export async function GET() {
     academicClassesRes,
     officeKitItemsRes,
     officeKitLoansRes,
-    thesisWorkflowsRes,
+    tugasAkhir,
   ] = await Promise.all([
     supabase.from("buildings").select("*").order("code"),
     supabase.from("rooms").select("*").order("code"),
@@ -84,10 +85,7 @@ export async function GET() {
       .from("office_kit_loans")
       .select("*")
       .order("created_at", { ascending: false }),
-    supabase
-      .from("thesis_workflows")
-      .select("*")
-      .order("created_at", { ascending: false }),
+    loadTaBootstrap(supabase, session),
   ]);
 
   const firstError =
@@ -143,9 +141,7 @@ export async function GET() {
       officeKitLoans: officeKitLoansRes.error
         ? null
         : officeKitLoansRes.data || [],
-      thesisWorkflows: thesisWorkflowsRes.error
-        ? null
-        : thesisWorkflowsRes.data || [],
+      tugasAkhir,
     },
     { status: 200 }
   );

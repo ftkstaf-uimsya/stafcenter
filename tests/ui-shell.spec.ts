@@ -72,7 +72,7 @@ test.describe("Shell & Pola Halaman (Redesign Phase 10)", () => {
     await expect(groupToggle).toHaveAttribute("aria-expanded", "true");
     await groupToggle.click();
     await expect(groupToggle).toHaveAttribute("aria-expanded", "false");
-    await expect(sidebar.getByRole("button", { name: /^Skripsi/ })).toHaveCount(0);
+    await expect(sidebar.getByRole("link", { name: /^Pendaftaran/ })).toHaveCount(0);
 
     await page.reload();
     await expect(
@@ -80,7 +80,7 @@ test.describe("Shell & Pola Halaman (Redesign Phase 10)", () => {
     ).toHaveAttribute("aria-expanded", "false");
 
     await sidebar.getByRole("button", { name: /^Tugas Akhir/ }).click();
-    await expect(sidebar.getByRole("button", { name: /^Skripsi/ })).toBeVisible();
+    await expect(sidebar.getByRole("link", { name: /^Pendaftaran/ })).toBeVisible();
   });
 
   test("Sidebar bisa diciutkan menjadi ikon dan diingat setelah muat ulang", async ({

@@ -24,31 +24,11 @@ test.describe("FTK UIMSYA E2E Verification (Non-Destructive)", () => {
     await expect(header.getByText("staf (Master Admin)")).toHaveCount(0);
   });
 
-  test("2. Halaman Tugas Akhir (Skripsi & Artikel Jurnal) tampil 4 kolom berurutan", async ({
-    page,
-  }) => {
+  test("2. Halaman Tugas Akhir menampilkan Rekap Mahasiswa", async ({ page }) => {
     await loginAsMasterAdmin(page);
-
-    await page.goto("/tugas-akhir/skripsi/proposal");
+    await page.goto("/tugas-akhir");
     await expect(
-      page.getByRole("heading", { name: "Berkas Daftar" })
-    ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "Bikin Jadwal" })
-    ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "Bikin Surat" })
-    ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "Selesai / Arsip" })
-    ).toBeVisible();
-
-    await page.goto("/tugas-akhir/artikel-jurnal/sidang");
-    await expect(
-      page.getByRole("heading", { name: "Berkas Daftar" })
-    ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "Selesai / Arsip" })
+      page.getByRole("heading", { name: "Rekap Tugas Akhir", exact: true })
     ).toBeVisible();
   });
 
@@ -59,7 +39,7 @@ test.describe("FTK UIMSYA E2E Verification (Non-Destructive)", () => {
     await page.goto("/sarpras/akun");
     await page.getByRole("button", { name: /Tambah Akun Staf/i }).click();
     await expect(page.getByText(/Otoritas Akses Halaman/i)).toBeVisible();
-    await expect(page.getByText("Skripsi: Proposal")).toBeVisible();
+    await expect(page.getByText("Tugas Akhir: Rekap Mahasiswa")).toBeVisible();
     await page.getByRole("button", { name: "Batal", exact: true }).click();
   });
 

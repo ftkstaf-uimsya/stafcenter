@@ -58,7 +58,7 @@ export function CalendarWidget({
   onAddEvent,
   onDeleteEvent,
 }: CalendarWidgetProps) {
-  const { bookings, officeKitLoans, thesisWorkflows, rooms } = useSarpras();
+  const { bookings, officeKitLoans, rooms } = useSarpras();
 
   const [selectedDate, setSelectedDate] = useState(todayIso);
   const [viewYear, setViewYear] = useState(() => Number(todayIso.slice(0, 4)));
@@ -88,16 +88,11 @@ export function CalendarWidget({
     for (const b of bookings) {
       if (b.status !== "Ditolak") map.add(b.booking_date);
     }
-    for (const tw of thesisWorkflows) {
-      if (tw.schedule_date && tw.board_column !== "selesai_arsip") {
-        map.add(tw.schedule_date);
-      }
-    }
     for (const l of officeKitLoans) {
       if (l.status === "Dipinjam") map.add(todayIso);
     }
     return map;
-  }, [bookings, officeKitLoans, personalEvents, thesisWorkflows, todayIso]);
+  }, [bookings, officeKitLoans, personalEvents, todayIso]);
 
   const calendarCells = useMemo(() => {
     const firstDayUtc = new Date(Date.UTC(viewYear, viewMonth, 1));
@@ -144,24 +139,6 @@ export function CalendarWidget({
       }
     }
 
-    for (const tw of thesisWorkflows) {
-      if (
-        tw.schedule_date === selectedDate &&
-        tw.board_column !== "selesai_arsip"
-      ) {
-        const roomCode = tw.room_id ? roomNameById.get(tw.room_id) : "";
-        items.push({
-          id: `ta-${tw.id}`,
-          time: tw.schedule_start_time || "08:00",
-          title: `${tw.stage === "proposal" ? "Prop." : "Sidang"} ${
-            tw.student_name
-          }${roomCode ? ` (${roomCode})` : ""}`,
-          sourceLabel: "TA",
-          tone: "emerald",
-        });
-      }
-    }
-
     if (selectedDate === todayIso) {
       for (const l of officeKitLoans) {
         if (l.status === "Dipinjam") {
@@ -196,7 +173,6 @@ export function CalendarWidget({
     personalEvents,
     roomNameById,
     selectedDate,
-    thesisWorkflows,
     todayIso,
   ]);
 

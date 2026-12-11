@@ -719,7 +719,7 @@ export function AkunView() {
                       { group: "sapras", title: "Menu SAPRAS (6 Halaman)" },
                       {
                         group: "tugas_akhir",
-                        title: "Menu TUGAS AKHIR (4 Halaman)",
+                        title: "Menu TUGAS AKHIR (2 Halaman)",
                       },
                       {
                         group: "tata_usaha",

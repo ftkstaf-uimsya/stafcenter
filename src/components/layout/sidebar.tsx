@@ -68,7 +68,7 @@ export function Sidebar({
     maintenanceVendors,
     academicClasses,
     officeKitLoans,
-    thesisWorkflows,
+    tugasAkhir,
     canAccessPage,
     defaultHomeHref,
     authUser,
@@ -103,17 +103,6 @@ export function Sidebar({
   };
 
   const navGroups = useMemo(() => {
-    const countActiveThesis = (
-      track: "skripsi" | "artikel_jurnal",
-      stage: "proposal" | "sidang"
-    ) =>
-      thesisWorkflows.filter(
-        (w) =>
-          w.track === track &&
-          w.stage === stage &&
-          w.board_column !== "selesai_arsip"
-      ).length;
-
     return buildNavGroups({
       canAccessPage,
       isMasterAdmin: authUser?.role === "master_admin",
@@ -138,10 +127,7 @@ export function Sidebar({
         campusOfficials: campusOfficials.length,
         campusUnits: campusUnits.length,
         maintenanceVendors: maintenanceVendors.length,
-        skripsiProposal: countActiveThesis("skripsi", "proposal"),
-        skripsiSidang: countActiveThesis("skripsi", "sidang"),
-        artikelProposal: countActiveThesis("artikel_jurnal", "proposal"),
-        artikelSidang: countActiveThesis("artikel_jurnal", "sidang"),
+        taPendaftaranMenunggu: tugasAkhir.menunggu,
       },
     });
   }, [
@@ -157,7 +143,7 @@ export function Sidebar({
     maintenanceVendors,
     academicClasses,
     officeKitLoans,
-    thesisWorkflows,
+    tugasAkhir,
     canAccessPage,
     authUser,
   ]);

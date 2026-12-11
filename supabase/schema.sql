@@ -450,3 +450,52 @@ ALTER TABLE public.office_inventory_items ENABLE ROW LEVEL SECURITY;
 -- MENU REKAP PERANGKAT: tabel perangkat_pengampu, perangkat_dokumen, dan bucket perangkat-files
 -- ada di migrasi 019_rekap_perangkat.sql (bergantung pada tabel courses, lecturers, course_schedules
 -- dari migrasi 005, 015, dan 016 yang juga belum tercantum di berkas ini).
+
+-- MENU TUGAS AKHIR (SITA): tabel ta_mahasiswa, ta_pendaftaran, ta_rate_limit. Fungsi ta_hit_rate_limit, ta_release_rate_limit,
+-- bucket ta-berkas, dan pemindahan izin akun ada di migrasi 020_tugas_akhir_sita.sql.
+CREATE TABLE IF NOT EXISTS public.ta_mahasiswa (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  nim TEXT NOT NULL UNIQUE,
+  nis TEXT NOT NULL,
+  nama TEXT NOT NULL CHECK (length(trim(nama)) > 0),
+  tahun_masuk SMALLINT,
+  prodi TEXT CHECK (prodi IN ('MPI', 'PBA', 'TBIG', 'TBIN', 'TMTK', 'TIPA', 'PAI')),
+  jenis_ta TEXT CHECK (jenis_ta IN ('skripsi', 'artikel', 'buku')),
+  judul TEXT,
+  ujian_seminar BOOLEAN NOT NULL DEFAULT FALSE,
+  revisi_seminar BOOLEAN NOT NULL DEFAULT FALSE,
+  ujian_ta BOOLEAN NOT NULL DEFAULT FALSE,
+  revisi_ta BOOLEAN NOT NULL DEFAULT FALSE,
+  validasi_ijazah BOOLEAN NOT NULL DEFAULT FALSE,
+  komentar TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_ta_mahasiswa_prodi ON public.ta_mahasiswa(prodi);
+ALTER TABLE public.ta_mahasiswa ENABLE ROW LEVEL SECURITY;
+
+CREATE TABLE IF NOT EXISTS public.ta_pendaftaran (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  mahasiswa_id UUID NOT NULL REFERENCES public.ta_mahasiswa(id) ON DELETE CASCADE,
+  jenis_ujian TEXT NOT NULL CHECK (jenis_ujian IN ('seminar_proposal', 'ujian_komprehensif', 'seminar_buku')),
+  status TEXT NOT NULL DEFAULT 'menunggu' CHECK (status IN ('menunggu', 'lengkap', 'perbaikan')),
+  berkas JSONB NOT NULL,
+  catatan TEXT,
+  diperiksa_oleh TEXT,
+  diperiksa_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_ta_pendaftaran_status ON public.ta_pendaftaran(status, created_at);
+CREATE INDEX IF NOT EXISTS idx_ta_pendaftaran_mahasiswa ON public.ta_pendaftaran(mahasiswa_id);
+ALTER TABLE public.ta_pendaftaran ENABLE ROW LEVEL SECURITY;
+
+CREATE TABLE IF NOT EXISTS public.ta_rate_limit (
+  key TEXT NOT NULL,
+  window_start TIMESTAMPTZ NOT NULL,
+  hits INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (key, window_start)
+);
+ALTER TABLE public.ta_rate_limit ENABLE ROW LEVEL SECURITY;
+

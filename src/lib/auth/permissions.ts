@@ -2,8 +2,6 @@ import {
   SarprasEntityType,
   SarprasPageKey,
   StaffRole,
-  ThesisStage,
-  ThesisTrack,
 } from "@/types/sarpras";
 
 export type SarprasPageGroup =
@@ -73,31 +71,17 @@ export const SARPRAS_PAGES: SarprasPageMeta[] = [
     group: "sapras",
   },
   {
-    key: "ta-skripsi-proposal",
-    href: "/tugas-akhir/skripsi/proposal",
-    label: "Skripsi: Proposal",
-    shortLabel: "Prop. Skripsi",
+    key: "ta-rekap",
+    href: "/tugas-akhir",
+    label: "Tugas Akhir: Rekap Mahasiswa",
+    shortLabel: "Rekap TA",
     group: "tugas_akhir",
   },
   {
-    key: "ta-skripsi-sidang",
-    href: "/tugas-akhir/skripsi/sidang",
-    label: "Skripsi: Sidang",
-    shortLabel: "Sidang Skripsi",
-    group: "tugas_akhir",
-  },
-  {
-    key: "ta-artikel-proposal",
-    href: "/tugas-akhir/artikel-jurnal/proposal",
-    label: "Artikel Jurnal: Proposal",
-    shortLabel: "Prop. Artikel",
-    group: "tugas_akhir",
-  },
-  {
-    key: "ta-artikel-sidang",
-    href: "/tugas-akhir/artikel-jurnal/sidang",
-    label: "Artikel Jurnal: Sidang",
-    shortLabel: "Sidang Artikel",
+    key: "ta-pendaftaran",
+    href: "/tugas-akhir/pendaftaran",
+    label: "Tugas Akhir: Pendaftaran Seminar",
+    shortLabel: "Pendaftaran TA",
     group: "tugas_akhir",
   },
   {
@@ -213,32 +197,6 @@ export const DATA_MASTER_PAGE_KEYS: SarprasPageKey[] = SARPRAS_PAGES.filter(
   (p) => p.group === "data_master"
 ).map((p) => p.key);
 
-export function getThesisPageKey(
-  track: ThesisTrack,
-  stage: ThesisStage
-): SarprasPageKey {
-  if (track === "skripsi") {
-    return stage === "proposal" ? "ta-skripsi-proposal" : "ta-skripsi-sidang";
-  }
-  return stage === "proposal" ? "ta-artikel-proposal" : "ta-artikel-sidang";
-}
-
-export function getThesisEntityType(
-  track: ThesisTrack,
-  stage: ThesisStage
-): SarprasEntityType {
-  if (track === "skripsi") {
-    return stage === "proposal" ? "ta_skripsi_proposal" : "ta_skripsi_sidang";
-  }
-  return stage === "proposal" ? "ta_artikel_proposal" : "ta_artikel_sidang";
-}
-
-export function getThesisHref(track: ThesisTrack, stage: ThesisStage): string {
-  return track === "skripsi"
-    ? `/tugas-akhir/skripsi/${stage}`
-    : `/tugas-akhir/artikel-jurnal/${stage}`;
-}
-
 const VALID_PAGE_KEY_SET = new Set<string>(ALL_MANAGEABLE_PAGES);
 const PAGE_META_BY_KEY = new Map<SarprasPageKey, SarprasPageMeta>(
   SARPRAS_PAGES.map((p) => [p.key, p])
@@ -261,7 +219,7 @@ export const PERMISSION_PRESETS: Array<{
   },
   {
     id: "staf_tugas_akhir",
-    label: "Staf Tugas Akhir (4)",
+    label: "Staf Tugas Akhir (2)",
     pages: [...TUGAS_AKHIR_PAGE_KEYS],
   },
   {
@@ -335,9 +293,10 @@ export function getPageKeyFromPathname(
   if (pathname === "/sarpras/akun" || pathname.startsWith("/sarpras/akun/")) {
     return "akun";
   }
-  const matched = SARPRAS_PAGES.find(
+  // Rute terpanjang menang: /tugas-akhir/pendaftaran bukan halaman /tugas-akhir.
+  const [matched] = SARPRAS_PAGES.filter(
     (p) => pathname === p.href || pathname.startsWith(`${p.href}/`)
-  );
+  ).sort((a, b) => b.href.length - a.href.length);
   return matched ? matched.key : null;
 }
 
@@ -447,8 +406,4 @@ export const ENTITY_TYPE_TO_PAGE_KEY: Record<
   class: "kelas",
   office_kit: "sirkulasi-invent",
   office_loan: "sirkulasi-invent",
-  ta_skripsi_proposal: "ta-skripsi-proposal",
-  ta_skripsi_sidang: "ta-skripsi-sidang",
-  ta_artikel_proposal: "ta-artikel-proposal",
-  ta_artikel_sidang: "ta-artikel-sidang",
 };

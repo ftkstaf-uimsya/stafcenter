@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { RekapTugasAkhirView } from "@/components/tugas-akhir/rekap-view";
 
-export default function TugasAkhirIndexPage() {
-  redirect("/tugas-akhir/skripsi/proposal");
+export default function RekapTugasAkhirPage() {
+  return <RekapTugasAkhirView />;
 }

@@ -16,8 +16,9 @@ File ini wajib dibaca oleh setiap agen AI (Claude, Codex, Copilot, dll.) sebelum
 | Sarpras | `/sarpras/*` | Dashboard, Sirkulasi Invent + Pinjam Cepat, Inventaris Aset, Inventaris FTK (Rekap, Ruang Kelas, Log Kondisi, Kantor; impor/ekspor Excel lewat `/api/inventaris-ftk/*`), Peminjaman & Reservasi, Pemeliharaan & Kerusakan, BHP/ATK, Meja Kerja (pixel workspace per staf) |
 | Data Master | `/sarpras/*` | Ruangan, Unit, Kelas, Dosen, Makul, Vendor, Pengurus, Referensi, Akun Staf |
 | Rekap Perangkat | `/rekap-perangkat/*` | Ringkasan, Checklist Dokumen, Per Dosen: pengumpulan RPS/RTM/Kontrak/Soal UTS/Soal UAS per pasangan makul × dosen dari Jadwal Kuliah; unggah PDF/DOC/DOCX ≤ 4 MB, impor/ekspor Excel lewat `/api/rekap-perangkat/*` |
-| Tugas Akhir | `/tugas-akhir/*` | Skripsi & Artikel Jurnal, tahap Proposal & Sidang (board 4 kolom) |
+| Tugas Akhir | `/tugas-akhir`, `/tugas-akhir/pendaftaran` | Rekap Mahasiswa (status seminar, ujian TA, validasi ijazah; impor/ekspor Excel) dan pemeriksaan Pendaftaran Seminar, lewat `/api/tugas-akhir/*` |
 | Publik | `/scan/[code]` | Halaman detail barang dari stiker QR, tanpa data pribadi sensitif |
+| Publik (mahasiswa) | `/daftar-ta`, `/cek-status-ta` | Formulir pendaftaran seminar (8 berkas JPG) dan cek status dengan NIM + NIS |
 
 **Stack:** Next.js 16 (App Router) · React 18 · TypeScript `strict` · Tailwind CSS 3 · Supabase (`@supabase/supabase-js`) · ExcelJS · html5-qrcode / qrcode · lucide-react · Playwright. Deploy di Vercel region `sin1`.
 

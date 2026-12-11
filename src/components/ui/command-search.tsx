@@ -23,7 +23,6 @@ import {
   Wrench,
   X,
 } from "lucide-react";
-import { getThesisHref, getThesisPageKey } from "@/lib/auth/permissions";
 import { matchesFlexibleQuery } from "@/lib/search-normalize";
 import { useSarpras } from "@/lib/supabase/sarpras-context";
 
@@ -54,7 +53,7 @@ export function CommandSearch() {
     academicClasses,
     officeKitItems,
     officeKitLoans,
-    thesisWorkflows,
+    tugasAkhir,
     canAccessPage,
     isLiveSupabase,
     resetToSeedData,
@@ -448,28 +447,21 @@ export function CommandSearch() {
       }
     }
 
-    for (const w of thesisWorkflows) {
-      const taPageKey = getThesisPageKey(w.track, w.stage);
-      if (!canAccessPage(taPageKey)) continue;
-      if (
-        !qLower ||
-        w.ticket_code.toLowerCase().includes(qLower) ||
-        w.student_name.toLowerCase().includes(qLower) ||
-        w.student_nim.toLowerCase().includes(qLower) ||
-        w.title.toLowerCase().includes(qLower) ||
-        (w.journal_name || "").toLowerCase().includes(qLower)
-      ) {
-        hits.push({
-          id: `ta-${w.id}`,
-          category: "Tugas Akhir",
-          code: w.ticket_code,
-          title: w.student_name,
-          meta: `NIM ${w.student_nim} • ${w.title}`,
-          href: `${getThesisHref(w.track, w.stage)}?inspect=${w.id}`,
-          icon: (
-            <ScrollText className="w-4 h-4 text-[#1E3A5F] dark:text-sky-400" />
-          ),
-        });
+    if (canAccessPage("ta-rekap")) {
+      for (const m of tugasAkhir.mahasiswa) {
+        if (!q || matchesFlexibleQuery(`${m.nim} ${m.nama} ${m.judul ?? ""}`, q)) {
+          hits.push({
+            id: `ta-${m.id}`,
+            category: "Tugas Akhir",
+            code: m.nim,
+            title: m.nama,
+            meta: m.judul || "Judul belum diisi",
+            href: `/tugas-akhir?inspect=${m.id}`,
+            icon: (
+              <ScrollText className="w-4 h-4 text-[#1E3A5F] dark:text-sky-400" />
+            ),
+          });
+        }
       }
     }
 
@@ -510,7 +502,7 @@ export function CommandSearch() {
     query,
     resetToSeedData,
     rooms,
-    thesisWorkflows,
+    tugasAkhir,
   ]);
 
   if (!commandSearchOpen || !mounted || typeof document === "undefined") {

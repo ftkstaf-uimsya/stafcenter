@@ -45,7 +45,7 @@ export interface ParsedPerangkatWorkbook {
   warnings: PerangkatImportIssue[];
 }
 
-function cellText(value: ExcelJS.CellValue): string {
+export function cellText(value: ExcelJS.CellValue): string {
   if (value === null || value === undefined) return "";
   if (typeof value === "string" || typeof value === "number") return String(value).replace(/\s+/g, " ").trim();
   if (typeof value === "object") {
@@ -56,7 +56,7 @@ function cellText(value: ExcelJS.CellValue): string {
   return "";
 }
 
-const normalizeHeader = (text: string) => text.replace(/[*:]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+export const normalizeHeader = (text: string) => text.replace(/[*:]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
 
 interface HeaderMatch {
   rowNumber: number;
@@ -201,7 +201,7 @@ const DOC_HEADER_LABELS = PERANGKAT_DOC_TYPES.map((doc) =>
   doc === "kontrak" ? "KONTRAK KULIAH" : DOC_LABELS[doc].toUpperCase()
 );
 
-function styleHeader(row: ExcelJS.Row) {
+export function styleHeader(row: ExcelJS.Row) {
   row.font = { bold: true, color: { argb: "FFFFFFFF" } };
   row.eachCell((cell) => {
     cell.fill = HEADER_FILL;
