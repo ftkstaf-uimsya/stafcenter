@@ -10,11 +10,13 @@ import {
   ClipboardPlus,
   Database,
   FileText,
+  FolderCheck,
   GraduationCap,
   HardHat,
   Landmark,
   LayoutDashboard,
   LayoutTemplate,
+  ListChecks,
   type LucideIcon,
   Mail,
   Monitor,
@@ -362,6 +364,30 @@ export function buildNavGroups({
     }),
   ];
 
+  const rekapPerangkatEntries: NavEntry[] = canAccessPage("rekap-perangkat")
+    ? [
+        {
+          href: "/rekap-perangkat",
+          label: "Ringkasan",
+          shortLabel: "Ringkasan",
+          icon: PieChart,
+          exactMatch: true,
+        },
+        {
+          href: "/rekap-perangkat/checklist",
+          label: "Checklist Dokumen",
+          shortLabel: "Checklist",
+          icon: ListChecks,
+        },
+        {
+          href: "/rekap-perangkat/dosen",
+          label: "Per Dosen",
+          shortLabel: "Per Dosen",
+          icon: GraduationCap,
+        },
+      ]
+    : [];
+
   const dataMasterEntries: NavEntry[] = [
     ...link("ruangan", {
       href: "/sarpras/ruangan",
@@ -452,6 +478,12 @@ export function buildNavGroups({
       label: "Akademik",
       icon: CalendarDays,
       entries: akademikEntries,
+    },
+    {
+      key: "rekap-perangkat",
+      label: "Rekap Perangkat",
+      icon: FolderCheck,
+      entries: rekapPerangkatEntries,
     },
     {
       key: "tugas-akhir",

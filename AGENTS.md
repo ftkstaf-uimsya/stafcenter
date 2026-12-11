@@ -15,6 +15,7 @@ File ini wajib dibaca oleh setiap agen AI (Claude, Codex, Copilot, dll.) sebelum
 |---|---|---|
 | Sarpras | `/sarpras/*` | Dashboard, Sirkulasi Invent + Pinjam Cepat, Inventaris Aset, Inventaris FTK (Rekap, Ruang Kelas, Log Kondisi, Kantor; impor/ekspor Excel lewat `/api/inventaris-ftk/*`), Peminjaman & Reservasi, Pemeliharaan & Kerusakan, BHP/ATK, Meja Kerja (pixel workspace per staf) |
 | Data Master | `/sarpras/*` | Ruangan, Unit, Kelas, Dosen, Makul, Vendor, Pengurus, Referensi, Akun Staf |
+| Rekap Perangkat | `/rekap-perangkat/*` | Ringkasan, Checklist Dokumen, Per Dosen: pengumpulan RPS/RTM/Kontrak/Soal UTS/Soal UAS per pasangan makul × dosen dari Jadwal Kuliah; unggah PDF/DOC/DOCX ≤ 4 MB, impor/ekspor Excel lewat `/api/rekap-perangkat/*` |
 | Tugas Akhir | `/tugas-akhir/*` | Skripsi & Artikel Jurnal, tahap Proposal & Sidang (board 4 kolom) |
 | Publik | `/scan/[code]` | Halaman detail barang dari stiker QR, tanpa data pribadi sensitif |
 

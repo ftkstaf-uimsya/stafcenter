@@ -447,3 +447,6 @@ CREATE TABLE IF NOT EXISTS public.office_inventory_items (
 );
 ALTER TABLE public.office_inventory_items ENABLE ROW LEVEL SECURITY;
 
+-- MENU REKAP PERANGKAT: tabel perangkat_pengampu, perangkat_dokumen, dan bucket perangkat-files
+-- ada di migrasi 019_rekap_perangkat.sql (bergantung pada tabel courses, lecturers, course_schedules
+-- dari migrasi 005, 015, dan 016 yang juga belum tercantum di berkas ini).

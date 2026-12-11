@@ -75,7 +75,8 @@ export function proxy(request: NextRequest) {
     (pathname.startsWith("/sarpras") ||
       pathname.startsWith("/tugas-akhir") ||
       pathname.startsWith("/tata-usaha") ||
-      pathname.startsWith("/akademik")) &&
+      pathname.startsWith("/akademik") ||
+      pathname.startsWith("/rekap-perangkat")) &&
     isLiveSupabaseConfigured()
   ) {
     const rawCookie = request.cookies.get(SESSION_COOKIE_NAME)?.value;
@@ -95,5 +96,6 @@ export const config = {
     "/tugas-akhir/:path*",
     "/tata-usaha/:path*",
     "/akademik/:path*",
+    "/rekap-perangkat/:path*",
   ],
 };

@@ -11,6 +11,7 @@ export type SarprasPageGroup =
   | "tugas_akhir"
   | "tata_usaha"
   | "akademik"
+  | "rekap_perangkat"
   | "data_master";
 
 export interface SarprasPageMeta {
@@ -126,6 +127,13 @@ export const SARPRAS_PAGES: SarprasPageMeta[] = [
     label: "Akademik: Jadwal Kuliah",
     shortLabel: "Jadwal Kuliah",
     group: "akademik",
+  },
+  {
+    key: "rekap-perangkat",
+    href: "/rekap-perangkat",
+    label: "Rekap Perangkat Pembelajaran",
+    shortLabel: "Rekap Perangkat",
+    group: "rekap_perangkat",
   },
   {
     key: "ruangan",
@@ -260,6 +268,11 @@ export const PERMISSION_PRESETS: Array<{
     id: "staf_tata_usaha",
     label: "Staf Tata Usaha (2)",
     pages: ["persuratan-keluar", "persuratan-template"],
+  },
+  {
+    id: "staf_rekap_perangkat",
+    label: "Staf Rekap Perangkat (1)",
+    pages: ["rekap-perangkat"],
   },
   {
     id: "pimpinan_tte",

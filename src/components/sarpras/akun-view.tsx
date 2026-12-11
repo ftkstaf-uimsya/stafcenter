@@ -730,6 +730,10 @@ export function AkunView() {
                         title: "Menu AKADEMIK (1 Halaman)",
                       },
                       {
+                        group: "rekap_perangkat",
+                        title: "Menu REKAP PERANGKAT (1 Halaman)",
+                      },
+                      {
                         group: "data_master",
                         title: "Menu DATA MASTER (8 Halaman)",
                       },

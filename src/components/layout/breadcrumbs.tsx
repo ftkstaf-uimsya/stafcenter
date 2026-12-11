@@ -98,6 +98,12 @@ const ROUTE_META: Record<
     group: "Akademik",
     label: "Jadwal Kuliah",
   },
+  "/rekap-perangkat": { group: "Rekap Perangkat", label: "Ringkasan" },
+  "/rekap-perangkat/checklist": {
+    group: "Rekap Perangkat",
+    label: "Checklist Dokumen",
+  },
+  "/rekap-perangkat/dosen": { group: "Rekap Perangkat", label: "Per Dosen" },
   "/sarpras/ruangan": {
     group: "Data Master",
     label: "Gedung & Ruangan",
