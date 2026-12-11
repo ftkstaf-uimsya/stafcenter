@@ -18,6 +18,11 @@ function publicData(overrides: Partial<AbsenPublicData> = {}): AbsenPublicData {
     holiday: null,
     nextKind: "datang",
     history: [],
+    zona: [
+      { nama: "Kampus 1", latitude: -8.451008, longitude: 114.099032, radius_m: 120, is_active: true },
+      { nama: "Kampus 2", latitude: -8.44099, longitude: 114.11293, radius_m: 170, is_active: true },
+    ],
+    jadwal: [{ start: "08:00", end: "09:40", course_name: "Bahasa Indonesia", room: "C-101", kampus: "Kampus 2" }],
     ...overrides,
   };
 }
@@ -117,6 +122,10 @@ test.describe("Absensi: form publik /absen/[kode]", () => {
     await expect(page.getByLabel("NIPY")).toHaveAttribute("readonly", "");
     await expect(page.getByText("-8.451008")).toBeVisible();
     await expect(page.getByText("114.099032")).toBeVisible();
+    // Kampus terdeteksi langsung di HP, dibandingkan dengan kampus jadwal mengajar hari ini.
+    await expect(page.getByText("Anda di Kampus 1")).toBeVisible();
+    await expect(page.getByText("Jadwal mengajar Anda hari ini di Kampus 2.")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Jadwal mengajar hari ini" })).toContainText("Bahasa Indonesia");
 
     // Jenis absen berikutnya terpilih otomatis; tanpa foto, form menolak sebelum mengirim.
     await expect(page.getByLabel("Datang")).toBeChecked();
@@ -146,6 +155,13 @@ test.describe("Absensi: form publik /absen/[kode]", () => {
     await page.getByRole("button", { name: "Kirim Absen Datang" }).click();
     await expect(page.getByRole("alert").filter({ hasText: "Tulis keterangan" })).toBeVisible();
     await expect(page.getByLabel(/Keterangan \(wajib di luar zona\)/)).toBeVisible();
+  });
+
+  test("Di luar zona: form langsung menyebut jarak ke kampus terdekat", async ({ page, context }) => {
+    await context.setGeolocation({ latitude: -8.455, longitude: 114.099032, accuracy: 15 });
+    await page.route(`**/api/absen/${KODE}`, (route) => json(route, 200, publicData()));
+    await page.goto(`/absen/${KODE}`);
+    await expect(page.getByText(/Di luar zona kampus · \d+ m dari Kampus 1/)).toBeVisible();
   });
 
   test("Absen hari ini lengkap: tombol kirim diganti pesan selesai", async ({ page }) => {

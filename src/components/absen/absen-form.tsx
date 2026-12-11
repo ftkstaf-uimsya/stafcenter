@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Camera, CheckCircle2, Clock, LocateFixed, MapPin, Send } from "lucide-react";
+import { BookOpen, Camera, CheckCircle2, Clock, LocateFixed, MapPin, Send } from "lucide-react";
 import { compressPhotoIfNeeded } from "@/lib/media/compress-image";
 import { KIND_LABELS, formatLongDate, jakartaDate, jakartaTime } from "@/lib/absensi/rekap";
+import { detectKampus, jadwalHint, kampusMengajar, type LokasiTerdeteksi } from "@/lib/absensi/sesi";
 import { CameraPhotoModal } from "@/components/ui/camera-photo-modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,7 +12,7 @@ import { LoadingStateView } from "@/components/ui/data-states";
 import { FormError, TextArea } from "@/components/inventaris-ftk/shared";
 import { PUBLIC_CARD_CLASS, PublicPage } from "@/components/tugas-akhir/shared";
 import { AbsensiStatusBadge } from "@/components/absensi/status-badge";
-import type { AbsenPublicData, AbsenPublicEntry, AbsenSubmitResult, AbsensiKind } from "@/types/absensi";
+import type { AbsenJadwal, AbsenPublicData, AbsenPublicEntry, AbsenSubmitResult, AbsensiKind } from "@/types/absensi";
 
 // Swafoto cukup jelas di 720 px; hasilnya ±40–80 KB sehingga hemat kuota penyimpanan.
 const PHOTO_MAX_DIMENSION = 720;
@@ -63,6 +64,56 @@ function EntryLine({ kind, entry }: { kind: AbsensiKind; entry: AbsenPublicEntry
       ) : (
         <span className="text-slate-500 dark:text-slate-400">Belum</span>
       )}
+    </div>
+  );
+}
+
+function JadwalHariIni({ jadwal, hint }: { jadwal: AbsenJadwal[]; hint: string | null }) {
+  return (
+    <section aria-label="Jadwal mengajar hari ini" className="space-y-2 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
+      <p className="flex items-center gap-2 text-sm font-medium text-slate-900 dark:text-slate-100">
+        <BookOpen className="w-4 h-4" aria-hidden="true" />
+        Jadwal Mengajar Hari Ini
+      </p>
+      {jadwal.length === 0 ? (
+        <p className="text-xs text-slate-600 dark:text-slate-400">Tidak ada jadwal mengajar hari ini di Jadwal Kuliah.</p>
+      ) : (
+        <ul className="space-y-1">
+          {jadwal.map((j) => (
+            <li key={`${j.start}-${j.course_name}-${j.room ?? ""}`} className="text-xs text-slate-800 dark:text-slate-200">
+              <span className="font-mono font-semibold">
+                {j.start}–{j.end}
+              </span>{" "}
+              {j.course_name}
+              <span className="text-slate-600 dark:text-slate-400">
+                {[j.room ? ` · Ruang ${j.room}` : "", j.kampus ? ` · ${j.kampus}` : ""].join("")}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {hint ? <p className="text-xs font-semibold text-campus-navy dark:text-sky-300">{hint}</p> : null}
+    </section>
+  );
+}
+
+function LokasiStatus({ lokasi, kampusJadwal }: { lokasi: LokasiTerdeteksi; kampusJadwal: string[] }) {
+  if (!lokasi.nama) return null;
+  const beda = lokasi.inside && kampusJadwal.length > 0 && !kampusJadwal.includes(lokasi.nama);
+  return (
+    <div
+      className={`p-3 rounded-lg border text-sm ${
+        lokasi.inside
+          ? "border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-100"
+          : "border-amber-400 bg-amber-50 text-amber-950 dark:border-amber-700 dark:bg-amber-950/60 dark:text-amber-100"
+      }`}
+    >
+      <p className="flex items-center gap-2 font-semibold">
+        <MapPin className="w-4 h-4 shrink-0" aria-hidden="true" />
+        {lokasi.inside ? `Anda di ${lokasi.nama}` : `Di luar zona kampus · ${lokasi.distance} m dari ${lokasi.nama}`}
+      </p>
+      {!lokasi.inside ? <p className="mt-1 text-xs">Absen tetap bisa dikirim dengan keterangan, lalu diverifikasi admin.</p> : null}
+      {beda ? <p className="mt-1 text-xs">Jadwal mengajar Anda hari ini di {kampusJadwal.join(" dan ")}.</p> : null}
     </div>
   );
 }
@@ -183,6 +234,8 @@ export function AbsenForm({ kode }: { kode: string }) {
 
   const today = jakartaDate(now);
   const done = data.nextKind === null;
+  const isDosen = data.peserta.kategori === "dosen";
+  const lokasi = location.kind === "ready" ? detectKampus(data.zona, location.value.latitude, location.value.longitude) : null;
 
   return (
     <PublicPage title="Daftar Hadir Harian">
@@ -236,6 +289,8 @@ export function AbsenForm({ kode }: { kode: string }) {
           </div>
         </fieldset>
 
+        {isDosen ? <JadwalHariIni jadwal={data.jadwal} hint={jadwalHint(data.jadwal, data.today, jakartaTime(now))} /> : null}
+
         <div className="space-y-2">
           <p className="text-sm font-medium text-slate-900 dark:text-slate-100">Bukti Foto Absensi *</p>
           {photoUrl ? (
@@ -268,6 +323,7 @@ export function AbsenForm({ kode }: { kode: string }) {
               {location.kind === "ready" ? `±${Math.round(location.value.accuracy)} m` : "-"}
             </dd>
           </dl>
+          {lokasi ? <LokasiStatus lokasi={lokasi} kampusJadwal={kampusMengajar(data.jadwal)} /> : null}
           <p role="status" aria-live="polite" className="text-xs text-slate-600 dark:text-slate-400">
             {location.kind === "reading" ? "Membaca lokasi..." : null}
             {location.kind === "error" ? <span className="text-red-700 dark:text-red-400">{location.message}</span> : null}

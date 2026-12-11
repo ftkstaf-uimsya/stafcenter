@@ -11,15 +11,17 @@ export function distanceMeters(lat1: number, lon1: number, lat2: number, lon2: n
   return 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 
-export interface ZoneMatch {
-  zona: AbsensiZona | null;
+type ZoneShape = Pick<AbsensiZona, "latitude" | "longitude" | "radius_m" | "is_active">;
+
+export interface ZoneMatch<Z extends ZoneShape = AbsensiZona> {
+  zona: Z | null;
   distance: number;
   inside: boolean;
 }
 
 /** Zona aktif terdekat. Di dalam zona bila jaraknya tidak lebih dari radius zona itu. */
-export function matchZone(zones: AbsensiZona[], latitude: number, longitude: number): ZoneMatch {
-  let best: ZoneMatch = { zona: null, distance: Number.POSITIVE_INFINITY, inside: false };
+export function matchZone<Z extends ZoneShape>(zones: Z[], latitude: number, longitude: number): ZoneMatch<Z> {
+  let best: ZoneMatch<Z> = { zona: null, distance: Number.POSITIVE_INFINITY, inside: false };
   for (const zona of zones) {
     if (!zona.is_active) continue;
     const distance = distanceMeters(latitude, longitude, zona.latitude, zona.longitude);

@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifySameOriginRequest } from "@/lib/auth/session";
 import { findPesertaByToken, isKind, loadCatatanRange, loadSettings, loadZona } from "@/lib/absensi/data";
 import { isLatitude, isLongitude, matchZone } from "@/lib/absensi/geo";
+import { jadwalDayOf, loadJadwalMengajar } from "@/lib/absensi/jadwal";
 import { matchesFileSignature } from "@/lib/media/file-signature";
 import {
   ABSENSI_BUCKET,
@@ -51,9 +52,13 @@ export async function GET(request: NextRequest, context: RouteContext) {
     const { supabase, peserta } = await requireActivePeserta(request, context, "lookup");
     const now = new Date();
     const today = jakartaDate(now);
-    const [settings, catatan] = await Promise.all([
+    const [settings, catatan, zona, jadwal] = await Promise.all([
       loadSettings(supabase),
       loadCatatanRange(supabase, addDays(today, -(HISTORY_DAYS - 1)), today, peserta.id),
+      loadZona(supabase),
+      peserta.lecturer_id
+        ? loadJadwalMengajar(supabase, { lecturerId: peserta.lecturer_id, day: jadwalDayOf(today), now })
+        : Promise.resolve([]),
     ]);
     const days = indexCatatan(catatan).get(peserta.id);
     const toDay = (date: string): AbsenPublicDay => {
@@ -73,6 +78,10 @@ export async function GET(request: NextRequest, context: RouteContext) {
         holiday: holidayName(today, settings.libur_mingguan),
         nextKind: nextKind(todayRecord),
         history,
+        zona: zona
+          .filter((z) => z.is_active)
+          .map(({ nama, latitude, longitude, radius_m, is_active }) => ({ nama, latitude, longitude, radius_m, is_active })),
+        jadwal: jadwal.map(({ start, end, course_name, room, kampus }) => ({ start, end, course_name, room, kampus })),
       },
       { headers: PUBLIC_HEADERS }
     );

@@ -3,6 +3,7 @@ import ExcelJS from "exceljs";
 import { distanceMeters, matchZone } from "../src/lib/absensi/geo";
 import { buildRekapRow, holidayName, indexCatatan, jakartaTime, nextKind } from "../src/lib/absensi/rekap";
 import { buildAbsensiWorkbook } from "../src/lib/absensi/excel";
+import { detectKampus, jadwalHint, kampusMengajar } from "../src/lib/absensi/sesi";
 import type { AbsensiCatatan, AbsensiPeserta, AbsensiSettings, AbsensiZona } from "../src/types/absensi";
 
 const KAMPUS_1: AbsensiZona = { id: "z1", nama: "Kampus 1", latitude: -8.451008, longitude: 114.099032, radius_m: 120, is_active: true };
@@ -143,5 +144,27 @@ test.describe("Absensi: logika zona & rekap", () => {
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(buffer as unknown as Parameters<typeof workbook.xlsx.load>[0]);
     expect(workbook.worksheets.map((s) => s.name)).toEqual(["Rekap Staf", "Rekap Dosen", "Log Absen"]);
+  });
+
+  test("Deteksi kampus dan pengingat jam kelas di form absen", () => {
+    expect(detectKampus([KAMPUS_1, KAMPUS_2], -8.4412, 114.1128)).toMatchObject({ nama: "Kampus 2", inside: true });
+    const luar = detectKampus([KAMPUS_1, KAMPUS_2], -8.455, 114.099032);
+    expect(luar.inside).toBe(false);
+    expect(luar.nama).toBe("Kampus 1");
+    expect(luar.distance).toBeGreaterThan(400);
+
+    const jadwal = [
+      { start: "08:00", end: "09:40", course_name: "A", room: "C-101", kampus: "Kampus 2" },
+      { start: "10:00", end: "11:40", course_name: "B", room: "SM-1", kampus: "Kampus 1" },
+    ];
+    const entry = { time: "07:50", status: "sah" as const, zona_nama: "Kampus 2" };
+    const kosong = { date: "2026-12-10", datang: null, pulang: null };
+    expect(jadwalHint(jadwal, kosong, "07:30")).toBe("Kelas pertama mulai 08:00 di Kampus 2, Ruang C-101.");
+    expect(jadwalHint(jadwal, kosong, "08:30")).toMatch(/sudah mulai 08:00/);
+    expect(jadwalHint(jadwal, { ...kosong, datang: entry }, "10:30")).toBe("Kelas terakhir selesai 11:40. Absen Pulang setelah kelas selesai.");
+    expect(jadwalHint(jadwal, { ...kosong, datang: entry }, "12:00")).toMatch(/sudah selesai 11:40/);
+    expect(jadwalHint(jadwal, { ...kosong, datang: entry, pulang: entry }, "12:00")).toBeNull();
+    expect(jadwalHint([], kosong, "07:00")).toBeNull();
+    expect(kampusMengajar(jadwal)).toEqual(["Kampus 2", "Kampus 1"]);
   });
 });

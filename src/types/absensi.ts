@@ -83,6 +83,18 @@ export interface AbsenPublicDay {
   pulang: AbsenPublicEntry | null;
 }
 
+/** Satu kelas yang diajar hari ini, dari Jadwal Kuliah. kampus = zona gedung ruangannya ("Kampus 1"/"Kampus 2"). */
+export interface AbsenJadwal {
+  start: string;
+  end: string;
+  course_name: string;
+  room: string | null;
+  kampus: string | null;
+}
+
+/** Zona aktif yang dikirim ke form publik agar kampus bisa ditebak langsung di HP; keputusan sah tetap di server. */
+export type AbsenPublicZona = Pick<AbsensiZona, "nama" | "latitude" | "longitude" | "radius_m" | "is_active">;
+
 export interface AbsenPublicData {
   peserta: { full_name: string; nipy: string | null; jabatan: string; kategori: AbsensiKategori };
   serverTime: string;
@@ -91,6 +103,8 @@ export interface AbsenPublicData {
   holiday: string | null;
   nextKind: AbsensiKind | null;
   history: AbsenPublicDay[];
+  zona: AbsenPublicZona[];
+  jadwal: AbsenJadwal[];
 }
 
 export interface AbsenSubmitResult {
