@@ -14,6 +14,7 @@ import {
   BookingStatus,
   MaintenancePriority,
   MaintenanceStatus,
+  OfficeKitLoanStatus,
   RoomStatus,
 } from "@/types/sarpras";
 
@@ -168,6 +169,21 @@ export function BookingStatusBadge({ status }: { status: BookingStatus }) {
   return (
     <Badge tone={cfg.tone}>
       {cfg.icon}
+      <span>{status}</span>
+    </Badge>
+  );
+}
+
+export function OfficeLoanStatusBadge({
+  status,
+}: {
+  status: OfficeKitLoanStatus;
+}) {
+  const isBorrowed = status === "Dipinjam";
+  const Icon = isBorrowed ? Clock : CheckCircle2;
+  return (
+    <Badge tone={isBorrowed ? "info" : "success"}>
+      <Icon className="w-3.5 h-3.5" aria-hidden="true" />
       <span>{status}</span>
     </Badge>
   );

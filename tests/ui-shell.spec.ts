@@ -14,7 +14,7 @@ async function openPage(page: Page, path: string) {
   await page.getByLabel("Username *").fill(username ?? "");
   await page.getByLabel("Kata Sandi *").fill(password ?? "");
   await page.getByRole("button", { name: /Masuk/i }).click();
-  await page.waitForURL(/\/(sarpras|tugas-akhir)/, { timeout: 20_000 });
+  await page.waitForURL(/\/(beranda|sarpras|tugas-akhir)/, { timeout: 20_000 });
   await page.goto(path);
 }
 

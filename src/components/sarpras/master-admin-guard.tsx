@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
+import { HOME_HREF } from "@/lib/auth/permissions";
 
 /**
  * Penjaga akses tampilan untuk halaman Data Master, Master Admin, atau halaman yang tidak diizinkan.
@@ -9,8 +10,8 @@ export function MasterAdminGuard({
   sectionLabel = "halaman Data Master",
   title = "Akses Terbatas: Khusus Master Admin",
   description,
-  backHref = "/sarpras/dashboard",
-  backLabel = "Kembali ke Dashboard",
+  backHref = HOME_HREF,
+  backLabel = "Kembali ke Beranda",
 }: {
   sectionLabel?: string;
   title?: string;

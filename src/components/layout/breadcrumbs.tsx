@@ -10,6 +10,10 @@ const ROUTE_META: Record<
   string,
   { group: string; subgroup?: string; label: string }
 > = {
+  "/beranda": { group: "", label: "Beranda" },
+  "/profil": { group: "", label: "Profil & Bantuan" },
+  "/bantuan": { group: "", label: "Pusat Bantuan" },
+  "/aktivitas": { group: "", label: "Aktivitas" },
   "/sarpras/dashboard": { group: "SAPRAS", label: "Ringkasan Operasional" },
   "/sarpras/meja-kerja": {
     group: "Personal Staf",

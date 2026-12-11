@@ -1,12 +1,14 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { MobileGroupNav } from "@/components/layout/mobile-group-nav";
+import { getDisplayName, getRoleLabel } from "@/lib/auth/permissions";
+import { useNavGroups } from "@/lib/navigation/use-nav-groups";
 import { useSarpras } from "@/lib/supabase/sarpras-context";
 import {
-  buildNavGroups,
   countNavLinks,
   flattenNavLinks,
   isNavLinkActive,
@@ -56,20 +58,6 @@ export function Sidebar({
 }: SidebarProps) {
   const pathname = usePathname();
   const {
-    rooms,
-    assets,
-    bookings,
-    maintenanceLogs,
-    consumables,
-    lecturers,
-    courses,
-    campusOfficials,
-    campusUnits,
-    maintenanceVendors,
-    academicClasses,
-    officeKitLoans,
-    tugasAkhir,
-    canAccessPage,
     defaultHomeHref,
     authUser,
     isLiveSupabase,
@@ -102,72 +90,8 @@ export function Sidebar({
     });
   };
 
-  const navGroups = useMemo(() => {
-    return buildNavGroups({
-      canAccessPage,
-      isMasterAdmin: authUser?.role === "master_admin",
-      counts: {
-        activeOfficeLoans: officeKitLoans.filter((l) => l.status === "Dipinjam")
-          .length,
-        pendingBookings: bookings.filter(
-          (b) => b.status === "Menunggu Persetujuan"
-        ).length,
-        openMaintenance: maintenanceLogs.filter(
-          (m) => m.status !== "Selesai Diperbaiki"
-        ).length,
-        lowStock: consumables.filter((c) => c.current_stock < c.min_stock)
-          .length,
-        damagedAssets: assets.filter(
-          (a) => a.condition === "Rusak Berat" || a.condition === "Rusak Ringan"
-        ).length,
-        rooms: rooms.length,
-        academicClasses: academicClasses.length,
-        lecturers: lecturers.length,
-        courses: courses.length,
-        campusOfficials: campusOfficials.length,
-        campusUnits: campusUnits.length,
-        maintenanceVendors: maintenanceVendors.length,
-        taPendaftaranMenunggu: tugasAkhir.menunggu,
-      },
-    });
-  }, [
-    rooms,
-    assets,
-    bookings,
-    maintenanceLogs,
-    consumables,
-    lecturers,
-    courses,
-    campusOfficials,
-    campusUnits,
-    maintenanceVendors,
-    academicClasses,
-    officeKitLoans,
-    tugasAkhir,
-    canAccessPage,
-    authUser,
-  ]);
-
-  const mobileBottomItems = flattenNavLinks(
-    navGroups.filter(
-      (g) => g.key !== "ruang-kerja" && g.key !== "master-admin"
-    )
-  ).slice(0, 6);
-  const mobileGridColsClass = [
-    "grid-cols-1",
-    "grid-cols-1",
-    "grid-cols-2",
-    "grid-cols-3",
-    "grid-cols-4",
-    "grid-cols-5",
-    "grid-cols-6",
-  ][mobileBottomItems.length];
-
-  const userRoleLabel = authUser
-    ? authUser.role === "master_admin"
-      ? "Master Admin"
-      : "Staf"
-    : "Mode Seed Lokal";
+  const { navGroups } = useNavGroups();
+  const userRoleLabel = getRoleLabel(authUser);
 
   const renderLink = (item: NavLinkItem, iconOnly: boolean) => {
     const Icon = item.icon;
@@ -326,7 +250,7 @@ export function Sidebar({
     <div className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-white/10 bg-white/[0.04]">
       <div className="min-w-0">
         <p className="text-sm font-semibold text-white truncate">
-          {authUser ? authUser.fullName : "Biro Umum & Sarpras"}
+          {getDisplayName(authUser)}
         </p>
         <p className="text-[11px] text-slate-300 truncate">{userRoleLabel}</p>
       </div>
@@ -469,43 +393,7 @@ export function Sidebar({
         </div>
       ) : null}
 
-      {/* Bottom Navigation Bar untuk Mobile (Reflow Navigasi Mobile R-03) */}
-      {mobileBottomItems.length > 0 ? (
-        <nav
-          aria-label="Navigasi Cepat Mobile"
-          className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-campus-navyDark dark:bg-slate-950 text-white border-t border-white/10 px-1 py-1"
-        >
-          <ul className={`grid ${mobileGridColsClass} gap-0.5`} role="list">
-            {mobileBottomItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = isNavLinkActive(item, pathname);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={isActive ? "page" : undefined}
-                    className={`min-h-[48px] flex flex-col items-center justify-center rounded-lg px-1 py-1 text-[10px] font-medium transition-colors ${FOCUS_RING} ${
-                      isActive
-                        ? "bg-white/15 text-white font-bold"
-                        : "text-slate-200 hover:text-white"
-                    }`}
-                  >
-                    <Icon
-                      className={`w-4 h-4 shrink-0 ${
-                        isActive ? "text-amber-300" : ""
-                      }`}
-                      aria-hidden={true}
-                    />
-                    <span className="mt-0.5 truncate max-w-full">
-                      {item.shortLabel}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      ) : null}
+      <MobileGroupNav groups={navGroups} />
     </>
   );
 }

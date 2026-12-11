@@ -455,6 +455,13 @@ export interface ConsumableTransaction {
   transaction_date: string;
 }
 
+export interface HelpSettings {
+  contact_whatsapp: string;
+  contact_phone: string;
+  contact_email: string;
+  office_hours: string;
+}
+
 export type WorkspaceRoomTheme = "auto" | "day" | "night";
 
 export type WorkspaceNoteColor = "yellow" | "pink" | "mint" | "sky";

@@ -47,7 +47,7 @@ import {
   canAccessPage as canAccessPageHelper,
   DATA_MASTER_PAGE_KEYS,
   ENTITY_TYPE_TO_PAGE_KEY,
-  getFirstAllowedHref,
+  HOME_HREF,
   getPageMeta,
 } from "@/lib/auth/permissions";
 import {
@@ -169,7 +169,7 @@ interface SarprasContextValue {
   signInWithUsername: (
     username: string,
     password: string
-  ) => Promise<{ ok: boolean; error?: string; defaultHref?: string }>;
+  ) => Promise<{ ok: boolean; error?: string }>;
   signOut: () => Promise<void>;
 
   // Gedung & Ruangan CRUD
@@ -918,7 +918,7 @@ export function SarprasProvider({ children }: { children: React.ReactNode }) {
     async (
       username: string,
       password: string
-    ): Promise<{ ok: boolean; error?: string; defaultHref?: string }> => {
+    ): Promise<{ ok: boolean; error?: string }> => {
       try {
         const res = await fetch("/api/auth/login", {
           method: "POST",
@@ -945,7 +945,7 @@ export function SarprasProvider({ children }: { children: React.ReactNode }) {
             user.role === "master_admin" ? "Master Admin" : "Staf"
           }).`
         );
-        return { ok: true, defaultHref: getFirstAllowedHref(user) };
+        return { ok: true };
       } catch {
         return {
           ok: false,
@@ -1035,12 +1035,6 @@ export function SarprasProvider({ children }: { children: React.ReactNode }) {
       if (!isLiveSupabase) return true;
       return canAccessPageHelper(authUser, pageKey);
     },
-    [authUser, isLiveSupabase]
-  );
-
-  const defaultHomeHref = useMemo(
-    () =>
-      !isLiveSupabase ? "/sarpras/dashboard" : getFirstAllowedHref(authUser),
     [authUser, isLiveSupabase]
   );
 
@@ -5291,7 +5285,7 @@ export function SarprasProvider({ children }: { children: React.ReactNode }) {
       extendedMasterReady,
       canManageDataMaster,
       canAccessPage,
-      defaultHomeHref,
+      defaultHomeHref: HOME_HREF,
       isLiveSupabase,
       serverConfigured,
       authUser,
@@ -5403,7 +5397,6 @@ export function SarprasProvider({ children }: { children: React.ReactNode }) {
       extendedMasterReady,
       canManageDataMaster,
       canAccessPage,
-      defaultHomeHref,
       isLiveSupabase,
       serverConfigured,
       authUser,

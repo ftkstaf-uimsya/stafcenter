@@ -62,6 +62,7 @@ export type NavEntry = NavLinkItem | NavParentItem;
 export interface NavGroup {
   key: string;
   label: string;
+  shortLabel: string;
   icon: LucideIcon;
   entries: NavEntry[];
 }
@@ -119,6 +120,35 @@ export function flattenNavLinks(groups: NavGroup[]): NavLinkItem[] {
   );
 }
 
+export function getActiveGroupKey(
+  groups: NavGroup[],
+  pathname: string
+): string | null {
+  const active = groups.find((group) =>
+    flattenNavLinks([group]).some((item) => isNavLinkActive(item, pathname))
+  );
+  return active ? active.key : null;
+}
+
+/** Badge "info" hanya jumlah data (mis. 40 ruangan), jadi tidak dihitung sebagai hal yang perlu ditindak. */
+export function getAlertCount(item: NavLinkItem | NavParentItem): number {
+  return item.badgeTone === "warning" || item.badgeTone === "danger"
+    ? item.badgeCount ?? 0
+    : 0;
+}
+
+export function countGroupAlerts(group: NavGroup): number {
+  return group.entries.reduce(
+    (total, entry) =>
+      total +
+      getAlertCount(entry) +
+      (isNavParent(entry)
+        ? entry.children.reduce((sum, child) => sum + getAlertCount(child), 0)
+        : 0),
+    0
+  );
+}
+
 const positive = (value: number) => (value > 0 ? value : undefined);
 
 export function buildNavGroups({
@@ -170,7 +200,7 @@ export function buildNavGroups({
             {
               href: "/sarpras/inventaris-ftk",
               label: "Rekapitulasi",
-              shortLabel: "Rekap",
+              shortLabel: "Rekap Invent",
               icon: PieChart,
               exactMatch: true,
             },
@@ -189,7 +219,7 @@ export function buildNavGroups({
             {
               href: "/sarpras/inventaris-ftk/kantor",
               label: "Kantor FTK",
-              shortLabel: "Kantor",
+              shortLabel: "Kantor FTK",
               icon: Briefcase,
             },
           ],
@@ -315,7 +345,7 @@ export function buildNavGroups({
         {
           href: "/rekap-perangkat",
           label: "Ringkasan",
-          shortLabel: "Ringkasan",
+          shortLabel: "Perangkat",
           icon: PieChart,
           exactMatch: true,
         },
@@ -403,6 +433,7 @@ export function buildNavGroups({
     {
       key: "ruang-kerja",
       label: "Ruang Kerja Staf",
+      shortLabel: "Ruang Kerja",
       icon: Monitor,
       entries: [
         {
@@ -416,42 +447,49 @@ export function buildNavGroups({
     {
       key: "sarpras",
       label: "Operasional Sarpras",
+      shortLabel: "Sarpras",
       icon: Building2,
       entries: sarprasEntries,
     },
     {
       key: "akademik",
       label: "Akademik",
+      shortLabel: "Akademik",
       icon: CalendarDays,
       entries: akademikEntries,
     },
     {
       key: "rekap-perangkat",
       label: "Rekap Perangkat",
+      shortLabel: "Perangkat",
       icon: FolderCheck,
       entries: rekapPerangkatEntries,
     },
     {
       key: "tugas-akhir",
       label: "Tugas Akhir",
+      shortLabel: "Tugas Akhir",
       icon: GraduationCap,
       entries: tugasAkhirEntries,
     },
     {
       key: "tata-usaha",
       label: "Tata Usaha",
+      shortLabel: "Tata Usaha",
       icon: Mail,
       entries: tataUsahaEntries,
     },
     {
       key: "data-master",
       label: "Data Master",
+      shortLabel: "Data Master",
       icon: Database,
       entries: dataMasterEntries,
     },
     {
       key: "master-admin",
       label: "Master Admin",
+      shortLabel: "Master Admin",
       icon: ShieldCheck,
       entries: isMasterAdmin
         ? [

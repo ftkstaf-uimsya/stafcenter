@@ -499,3 +499,16 @@ CREATE TABLE IF NOT EXISTS public.ta_rate_limit (
 );
 ALTER TABLE public.ta_rate_limit ENABLE ROW LEVEL SECURITY;
 
+-- PUSAT BANTUAN: satu baris kontak bantuan. Baris contoh dan kunci asing updated_by -> staff_accounts
+-- (tabel dari migrasi 002) ada di migrasi 021_help_settings.sql.
+CREATE TABLE IF NOT EXISTS public.help_settings (
+  id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  contact_whatsapp VARCHAR(30) NOT NULL DEFAULT '',
+  contact_phone VARCHAR(30) NOT NULL DEFAULT '',
+  contact_email VARCHAR(120) NOT NULL DEFAULT '',
+  office_hours VARCHAR(120) NOT NULL DEFAULT '',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_by UUID
+);
+
+ALTER TABLE public.help_settings ENABLE ROW LEVEL SECURITY;

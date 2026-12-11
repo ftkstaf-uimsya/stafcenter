@@ -76,7 +76,11 @@ export function proxy(request: NextRequest) {
       pathname.startsWith("/tugas-akhir") ||
       pathname.startsWith("/tata-usaha") ||
       pathname.startsWith("/akademik") ||
-      pathname.startsWith("/rekap-perangkat")) &&
+      pathname.startsWith("/rekap-perangkat") ||
+      pathname.startsWith("/beranda") ||
+      pathname.startsWith("/profil") ||
+      pathname.startsWith("/bantuan") ||
+      pathname.startsWith("/aktivitas")) &&
     isLiveSupabaseConfigured()
   ) {
     const rawCookie = request.cookies.get(SESSION_COOKIE_NAME)?.value;
@@ -97,5 +101,9 @@ export const config = {
     "/tata-usaha/:path*",
     "/akademik/:path*",
     "/rekap-perangkat/:path*",
+    "/beranda/:path*",
+    "/profil/:path*",
+    "/bantuan/:path*",
+    "/aktivitas/:path*",
   ],
 };

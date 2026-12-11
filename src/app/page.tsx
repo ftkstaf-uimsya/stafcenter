@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
+import { HOME_HREF } from "@/lib/auth/permissions";
 
 export default function HomePage() {
-  redirect("/sarpras/dashboard");
+  redirect(HOME_HREF);
 }

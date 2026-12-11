@@ -4,6 +4,9 @@ import {
   StaffRole,
 } from "@/types/sarpras";
 
+/** Beranda boleh dibuka semua staf yang login, sehingga aman menjadi tujuan bawaan. */
+export const HOME_HREF = "/beranda";
+
 export type SarprasPageGroup =
   | "sapras"
   | "tugas_akhir"
@@ -300,18 +303,17 @@ export function getPageKeyFromPathname(
   return matched ? matched.key : null;
 }
 
-export function getFirstAllowedHref(
-  user:
-    | { role: StaffRole; allowedPages?: SarprasPageKey[] | null }
-    | null
-    | undefined
+export function getDisplayName(
+  user: { fullName: string } | null | undefined
 ): string {
-  if (!user) return "/sarpras/dashboard";
-  if (user.role === "master_admin") return "/sarpras/dashboard";
-  const allowed = normalizeAllowedPages(user.role, user.allowedPages);
-  const firstKey = allowed[0];
-  if (!firstKey) return "/sarpras/dashboard";
-  return PAGE_META_BY_KEY.get(firstKey)?.href || "/sarpras/dashboard";
+  return user ? user.fullName : "Biro Umum & Sarpras";
+}
+
+export function getRoleLabel(
+  user: { role: StaffRole } | null | undefined
+): string {
+  if (!user) return "Mode Seed Lokal";
+  return user.role === "master_admin" ? "Master Admin" : "Staf";
 }
 
 export const ACTION_TO_PAGE_KEY: Record<string, SarprasPageKey> = {

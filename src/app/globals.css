@@ -36,6 +36,15 @@
   background: rgba(100, 116, 139, 0.65);
 }
 
+/* Navigasi grup mobile & chip filter digeser dengan jari; bilah gulirnya disembunyikan. */
+.scrollbar-none {
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
 @media print {
   aside,
   header,

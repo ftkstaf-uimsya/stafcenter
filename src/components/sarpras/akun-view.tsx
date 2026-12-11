@@ -16,6 +16,7 @@ import { useSarpras } from "@/lib/supabase/sarpras-context";
 import {
   DEFAULT_STAFF_PAGES,
   getPageMeta,
+  HOME_HREF,
   normalizeAllowedPages,
   PERMISSION_PRESETS,
   SARPRAS_PAGES,
@@ -128,10 +129,10 @@ export function AkunView() {
             </p>
           </div>
           <Link
-            href="/sarpras/dashboard"
+            href={HOME_HREF}
             className="min-h-[44px] px-4 py-2 inline-flex items-center justify-center rounded-md bg-[#1E3A5F] text-white text-xs font-bold hover:bg-[#162C49] dark:bg-sky-400 dark:text-slate-950"
           >
-            Kembali ke Dashboard
+            Kembali ke Beranda
           </Link>
         </div>
       </div>

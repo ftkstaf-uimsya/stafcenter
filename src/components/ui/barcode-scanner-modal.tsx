@@ -24,6 +24,8 @@ interface BarcodeScannerModalProps {
   title?: string;
   onScanCode: (rawCode: string) => ScanCodeOutcome;
   selectedCount?: number;
+  /** Pemindaian sekali pakai: pemanggil menutup modal setelah satu kode, tanpa hitungan barang terpilih. */
+  singleScan?: boolean;
 }
 
 interface CameraOption {
@@ -45,6 +47,7 @@ export function BarcodeScannerModal({
   title = "Scan QR Code Barang Kantor Staf",
   onScanCode,
   selectedCount = 0,
+  singleScan = false,
 }: BarcodeScannerModalProps) {
   const reactId = useId();
   const readerElementId = `ftkuimsya-scanner-${reactId.replace(/:/g, "")}`;
@@ -351,7 +354,11 @@ export function BarcodeScannerModal({
       isOpen={isOpen}
       onClose={onClose}
       title={title}
-      description="Arahkan kamera HP atau laptop ke stiker QR Code barang. Anda dapat memindai beberapa barang berurutan tanpa menutup kamera."
+      description={
+        singleScan
+          ? "Arahkan kamera HP atau laptop ke stiker QR Code barang untuk membuka detailnya."
+          : "Arahkan kamera HP atau laptop ke stiker QR Code barang. Anda dapat memindai beberapa barang berurutan tanpa menutup kamera."
+      }
       maxWidthClass="max-w-lg"
     >
       <div className="space-y-4">
@@ -503,18 +510,20 @@ export function BarcodeScannerModal({
           </div>
         ) : null}
 
-        <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-          <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-            Terpilih saat ini:{" "}
-            <strong className="font-mono text-[#1E3A5F] dark:text-sky-400">
-              {selectedCount} barang
-            </strong>
-          </span>
-          <Button type="button" variant="primary" onClick={onClose}>
-            <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-            <span>Selesai Scan ({selectedCount} dipilih)</span>
-          </Button>
-        </div>
+        {singleScan ? null : (
+          <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+              Terpilih saat ini:{" "}
+              <strong className="font-mono text-[#1E3A5F] dark:text-sky-400">
+                {selectedCount} barang
+              </strong>
+            </span>
+            <Button type="button" variant="primary" onClick={onClose}>
+              <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+              <span>Selesai Scan ({selectedCount} dipilih)</span>
+            </Button>
+          </div>
+        )}
       </div>
     </Modal>
   );

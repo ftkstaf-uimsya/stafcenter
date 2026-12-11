@@ -11,7 +11,7 @@ async function loginAsMasterAdmin(page: Page) {
   await page.getByLabel("Username *").fill(username ?? "");
   await page.getByLabel("Kata Sandi *").fill(password ?? "");
   await page.getByRole("button", { name: /Masuk ke FTK UIMSYA|Masuk/i }).click();
-  await page.waitForURL(/\/(sarpras|tugas-akhir)/, { timeout: 20_000 });
+  await page.waitForURL(/\/(beranda|sarpras|tugas-akhir)/, { timeout: 20_000 });
 }
 
 const ZERO_UUID = "00000000-0000-0000-0000-000000000000";

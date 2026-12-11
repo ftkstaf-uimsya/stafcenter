@@ -2,7 +2,8 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, LogOut, Moon, Sun, User, Users } from "lucide-react";
+import { ChevronDown, CircleUserRound, LogOut, Moon, Sun, User, Users } from "lucide-react";
+import { getDisplayName, getRoleLabel } from "@/lib/auth/permissions";
 import { useSarpras } from "@/lib/supabase/sarpras-context";
 
 const MENU_ITEM_CLASS =
@@ -33,12 +34,8 @@ export function UserMenu() {
     };
   }, [open]);
 
-  const displayName = authUser ? authUser.fullName : "Biro Umum & Sarpras";
-  const roleLabel = authUser
-    ? authUser.role === "master_admin"
-      ? "Master Admin"
-      : "Staf"
-    : "Mode Seed Lokal";
+  const displayName = getDisplayName(authUser);
+  const roleLabel = getRoleLabel(authUser);
 
   return (
     <div ref={containerRef} className="relative">
@@ -98,6 +95,16 @@ export function UserMenu() {
               {theme === "light" ? "Aktifkan Tema Gelap" : "Aktifkan Tema Terang"}
             </span>
           </button>
+
+          <Link
+            href="/profil"
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className={`${MENU_ITEM_CLASS} text-slate-800 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800`}
+          >
+            <CircleUserRound className="w-4 h-4" aria-hidden="true" />
+            <span>Profil &amp; Bantuan</span>
+          </Link>
 
           {authUser?.role === "master_admin" ? (
             <Link
