@@ -17,6 +17,7 @@ import { computeRoomAvailability, dayOfWeekFromDate, findRoomScheduleClashes } f
 import { buildScheduleRows, summarizeShownClasses } from "../src/lib/akademik/rows";
 import { matchesSearch, parseSearchTerms } from "../src/lib/akademik/search";
 import { reconcileSelection } from "../src/lib/akademik/selection";
+import { buildPrintFileName, describePrintScope, formatPrintedAt, summarizeLabels } from "../src/lib/akademik/print";
 import { PRODI_LABELS } from "../src/lib/supabase/seed-data";
 import type { CourseSchedule } from "../src/types/akademik";
 import type { AcademicClass, Booking, Course, Lecturer, Room } from "../src/types/sarpras";
@@ -240,6 +241,16 @@ test.describe("Akademik: logika jadwal kuliah", () => {
       { prodi: "PBA", classes: [{ classId: "k9", classLabel: "PBA-7A", sessionCount: 1, isConditional: true }] },
     ]);
     expect(summarizeShownClasses([])).toEqual([]);
+  });
+
+  test("ekspor PDF: keterangan, nama berkas aman, dan waktu cetak WIB", () => {
+    expect(summarizeLabels(["1-F7", "1-SM1"])).toBe("1-F7, 1-SM1");
+    expect(summarizeLabels(["1-F7", "1-SM1", "1-SM2", "1-SM3", "C22"])).toBe("1-F7, 1-SM1, 1-SM2 +2");
+    expect(describePrintScope(["Per Ruang: 1-F7", "", null, " Semua Prodi "])).toBe("Per Ruang: 1-F7 • Semua Prodi");
+    expect(buildPrintFileName(["Jadwal Kuliah", "Cari a/b:c", null, "Semester Ganjil 2026/2027"])).toBe(
+      "Jadwal Kuliah - Cari a-b-c - Semester Ganjil 2026-2027"
+    );
+    expect(formatPrintedAt(new Date("2026-12-14T03:24:00Z"))).toMatch(/^14 Desember 2026.*10\.24 WIB$/);
   });
 
   test("templat kosong bisa dibaca ulang tanpa baris", async () => {

@@ -1,12 +1,19 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Building2, CalendarDays, DoorOpen, Edit3, GraduationCap, Plus, Trash2, Upload, Users } from "lucide-react";
+import { Building2, CalendarDays, DoorOpen, Edit3, FileDown, GraduationCap, Plus, Trash2, Upload, Users } from "lucide-react";
 import { useSarpras } from "@/lib/supabase/sarpras-context";
 import { useJadwal } from "@/lib/akademik/use-jadwal";
 import { buildScheduleRows, sortByDayAndTime, type ScheduleRow } from "@/lib/akademik/rows";
 import { matchesSearch, parseSearchTerms } from "@/lib/akademik/search";
 import { reconcileSelection } from "@/lib/akademik/selection";
+import {
+  buildPrintFileName,
+  describePrintScope,
+  JADWAL_PRINT_BODY_CLASS,
+  summarizeLabels,
+} from "@/lib/akademik/print";
+import { printWithBodyClass } from "@/lib/print/print-with-body-class";
 import {
   CONDITIONAL_CLASS_LABEL,
   CONDITIONAL_SEMESTER_MIN,
@@ -31,6 +38,7 @@ import { MasterAdminGuard } from "@/components/sarpras/master-admin-guard";
 import { SessionCard, WeekSchedule } from "@/components/akademik/week-schedule";
 import { EmptyRoomsPanel } from "@/components/akademik/empty-rooms-panel";
 import { ShownClassesSummary } from "@/components/akademik/shown-classes-summary";
+import { JadwalPrintSheet } from "@/components/akademik/jadwal-print-sheet";
 import { ScheduleFormModal } from "@/components/akademik/schedule-form-modal";
 import { ImportJadwalModal } from "@/components/akademik/import-jadwal-modal";
 import type { CourseSchedule, DayOfWeek } from "@/types/akademik";
@@ -38,6 +46,17 @@ import type { CourseSchedule, DayOfWeek } from "@/types/akademik";
 type ViewMode = "hari-ini" | "kelas" | "dosen" | "ruang" | "ruang-kosong";
 
 const TEAM_FILTER = "__TIM__";
+
+const VIEW_LABELS: Record<ViewMode, string> = {
+  "hari-ini": "Per Hari",
+  kelas: "Per Kelas",
+  dosen: "Per Dosen",
+  ruang: "Per Ruang",
+  "ruang-kosong": "Ruang Kosong",
+};
+
+const labelsFor = (options: { value: string; label: string }[], ids: string[]) =>
+  options.filter((o) => ids.includes(o.value)).map((o) => o.label);
 
 export function JadwalKuliahView() {
   const { academicClasses, courses, lecturers, rooms, canAccessPage, defaultHomeHref } = useSarpras();
@@ -149,6 +168,33 @@ export function JadwalKuliahView() {
     row.schedule.start_time <= now.time &&
     now.time < row.schedule.end_time;
 
+  const selectionLabels =
+    mode === "kelas"
+      ? labelsFor(classOptions, classIds)
+      : mode === "dosen"
+        ? labelsFor(lecturerOptions, lecturerIds)
+        : mode === "ruang"
+          ? labelsFor(roomOptions, roomIds)
+          : days.map((d) => DAY_LABELS[d]);
+  const trimmedQuery = searchQuery.trim();
+  const viewPart = isSearching
+    ? `Pencarian: "${trimmedQuery}"`
+    : `${VIEW_LABELS[mode]}: ${summarizeLabels(selectionLabels)}`;
+  const printScope = describePrintScope([
+    viewPart,
+    prodiFilter === "ALL" ? "Semua Prodi" : `Prodi ${prodiFilter}`,
+  ]);
+  const exportPdf = () =>
+    printWithBodyClass(
+      JADWAL_PRINT_BODY_CLASS,
+      buildPrintFileName([
+        "Jadwal Kuliah",
+        isSearching ? `Cari ${trimmedQuery}` : VIEW_LABELS[mode],
+        isSearching ? null : summarizeLabels(selectionLabels),
+        formatPeriodLabel(period),
+      ])
+    );
+
   const openForm = (schedule: CourseSchedule | null) => {
     setEditing(schedule);
     setSelected(null);
@@ -221,6 +267,12 @@ export function JadwalKuliahView() {
         description={`${formatPeriodLabel(period)} • ${rows.length} sesi`}
         actions={
           <>
+            {mode !== "ruang-kosong" ? (
+              <Button type="button" variant="outline" onClick={exportPdf} disabled={visibleRows.length === 0}>
+                <FileDown className="w-4 h-4" aria-hidden="true" />
+                <span>Ekspor PDF</span>
+              </Button>
+            ) : null}
             <Button type="button" variant="outline" onClick={() => setImportOpen(true)}>
               <Upload className="w-4 h-4" aria-hidden="true" />
               <span>Impor Excel</span>
@@ -354,6 +406,9 @@ export function JadwalKuliahView() {
       )}
 
       <ShownClassesSummary rows={visibleRows} />
+      {visibleRows.length > 0 ? (
+        <JadwalPrintSheet rows={visibleRows} period={formatPeriodLabel(period)} scope={printScope} />
+      ) : null}
 
       <Drawer
         isOpen={Boolean(selected)}

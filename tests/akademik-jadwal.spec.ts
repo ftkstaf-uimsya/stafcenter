@@ -78,6 +78,9 @@ test.describe("Akademik: Jadwal Kuliah (Non-Destruktif)", () => {
     await expect(page.getByRole("region", { name: "Ringkasan kelas ditampilkan" })).toHaveCount(0);
     await page.keyboard.press("Escape");
 
+    await page.getByRole("tab", { name: /Per Hari/ }).click();
+    await expect(page.getByRole("button", { name: "Ekspor PDF" })).toBeVisible();
+
     await page.getByLabel("Cari Jadwal").fill("kata-yang-tidak-ada");
     await expect(page.getByRole("status").filter({ hasText: "0 sesi" })).toBeVisible();
     await page.getByLabel("Cari Jadwal").fill("");

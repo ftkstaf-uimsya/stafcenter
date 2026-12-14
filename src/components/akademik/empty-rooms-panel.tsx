@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { DoorOpen } from "lucide-react";
+import { DoorOpen, FileDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,9 @@ import {
 } from "@/lib/akademik/room-availability";
 import type { ScheduleRow } from "@/lib/akademik/rows";
 import { useSarpras } from "@/lib/supabase/sarpras-context";
+import { buildPrintFileName, describePrintScope, JADWAL_PRINT_BODY_CLASS } from "@/lib/akademik/print";
+import { printWithBodyClass } from "@/lib/print/print-with-body-class";
+import { EmptyRoomsPrintSheet } from "@/components/akademik/empty-rooms-print-sheet";
 
 const FIRST_LECTURE_START = "08:00";
 const SLOT_MINUTES = 40;
@@ -75,6 +78,20 @@ export function EmptyRoomsPanel({ period, rows }: EmptyRoomsPanelProps) {
         .sort((a, b) => a.schedule.start_time.localeCompare(b.schedule.start_time))
     : [];
 
+  const buildingLabel =
+    buildingFilter === "ALL" ? "Semua Kampus" : buildingName(buildingFilter);
+  const printScope = describePrintScope([
+    `${day}, ${slot.date}`,
+    formatTimeRange(slot.start, slot.end),
+    buildingLabel,
+    includeAula ? "Termasuk Aula" : null,
+  ]);
+  const exportPdf = () =>
+    printWithBodyClass(
+      JADWAL_PRINT_BODY_CLASS,
+      buildPrintFileName(["Ruang Kosong", `${day} ${slot.date}`, `${slot.start.replace(":", ".")}-${slot.end.replace(":", ".")}`, buildingLabel])
+    );
+
   return (
     <div className="space-y-4">
       <section
@@ -111,6 +128,10 @@ export function EmptyRoomsPanel({ period, rows }: EmptyRoomsPanelProps) {
         <div className="flex flex-wrap items-center gap-3">
           <Button type="button" variant="outline" onClick={() => setSlot(defaultWindow())}>
             Sekarang
+          </Button>
+          <Button type="button" variant="outline" onClick={exportPdf} disabled={!validSlot || availability.length === 0}>
+            <FileDown className="w-4 h-4" aria-hidden="true" />
+            <span>Ekspor PDF</span>
           </Button>
           <label className="inline-flex items-center gap-2 min-h-[44px] text-sm text-slate-900 dark:text-slate-100">
             <input
@@ -221,6 +242,15 @@ export function EmptyRoomsPanel({ period, rows }: EmptyRoomsPanelProps) {
           </div>
         ) : null}
       </Drawer>
+
+      {validSlot && availability.length > 0 ? (
+        <EmptyRoomsPrintSheet
+          availability={availability}
+          buildingName={buildingName}
+          period={formatPeriodLabel(period)}
+          scope={printScope}
+        />
+      ) : null}
     </div>
   );
 }

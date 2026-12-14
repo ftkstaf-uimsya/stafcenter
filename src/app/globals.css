@@ -85,6 +85,29 @@
   margin: 0;
 }
 
+/* Ekspor PDF Jadwal Kuliah: hanya lembar cetak yang tampil, A4 mendatar. */
+@media print {
+  body.printing-jadwal > *:not(.jadwal-print-area) {
+    display: none !important;
+  }
+
+  body.printing-jadwal .jadwal-print-area {
+    display: block !important;
+    page: jadwal;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body.printing-jadwal .jadwal-print-area thead {
+    display: table-header-group;
+  }
+}
+
+@page jadwal {
+  size: A4 landscape;
+  margin: 12mm;
+}
+
 /* Utilitas Meja Kerja Pixel (terisolasi dari tabel operasional) */
 .pixel-crisp {
   image-rendering: pixelated;
