@@ -6,7 +6,7 @@ import {
 } from "@/lib/akademik/schedule";
 import { buildScheduleSearchText } from "@/lib/akademik/search";
 import type { CourseSchedule } from "@/types/akademik";
-import type { AcademicClass, Course, Lecturer, Room } from "@/types/sarpras";
+import type { AcademicClass, Course, Lecturer, ProdiCode, Room } from "@/types/sarpras";
 
 /** Sesi jadwal yang sudah digabung dengan Data Master untuk ditampilkan. */
 export interface ScheduleRow {
@@ -68,6 +68,48 @@ export function buildScheduleRows(
     };
     return { ...row, searchText: buildScheduleSearchText(row) };
   });
+}
+
+export interface ShownClass {
+  classId: string;
+  classLabel: string;
+  sessionCount: number;
+  isConditional: boolean;
+}
+
+export interface ShownClassGroup {
+  prodi: ProdiCode;
+  classes: ShownClass[];
+}
+
+/** Kelas yang muncul di baris sesi yang sedang tampil, dikelompokkan per prodi. */
+export function summarizeShownClasses(rows: ScheduleRow[]): ShownClassGroup[] {
+  const byClass = new Map<string, ShownClass & { prodi: ProdiCode }>();
+  for (const row of rows) {
+    const cls = row.academicClass;
+    if (!cls) continue;
+    const entry = byClass.get(cls.id);
+    if (entry) entry.sessionCount += 1;
+    else {
+      byClass.set(cls.id, {
+        classId: cls.id,
+        classLabel: row.classLabel,
+        sessionCount: 1,
+        isConditional: row.isConditional,
+        prodi: cls.prodi,
+      });
+    }
+  }
+  const groups = new Map<ProdiCode, ShownClass[]>();
+  for (const { prodi, ...shown } of byClass.values()) {
+    groups.set(prodi, [...(groups.get(prodi) ?? []), shown]);
+  }
+  return [...groups]
+    .map(([prodi, classes]) => ({
+      prodi,
+      classes: classes.sort((a, b) => a.classLabel.localeCompare(b.classLabel, "id", { numeric: true })),
+    }))
+    .sort((a, b) => a.prodi.localeCompare(b.prodi));
 }
 
 export function sortByDayAndTime(rows: ScheduleRow[]): ScheduleRow[] {

@@ -30,6 +30,7 @@ import { ErrorStateView, LoadingStateView } from "@/components/ui/data-states";
 import { MasterAdminGuard } from "@/components/sarpras/master-admin-guard";
 import { SessionCard, WeekSchedule } from "@/components/akademik/week-schedule";
 import { EmptyRoomsPanel } from "@/components/akademik/empty-rooms-panel";
+import { ShownClassesSummary } from "@/components/akademik/shown-classes-summary";
 import { ScheduleFormModal } from "@/components/akademik/schedule-form-modal";
 import { ImportJadwalModal } from "@/components/akademik/import-jadwal-modal";
 import type { CourseSchedule, DayOfWeek } from "@/types/akademik";
@@ -130,6 +131,9 @@ export function JadwalKuliahView() {
     if (mode === "ruang") return prodiRows.filter((r) => r.schedule.room_id !== null && roomIds.includes(r.schedule.room_id));
     return prodiRows.filter((r) => days.includes(r.schedule.day_of_week));
   }, [classIds, days, lecturerIds, mode, prodiRows, roomIds]);
+
+  // Sumber tunggal "yang sedang tampil": jadwal dan ringkasan kelas tidak bisa berbeda.
+  const visibleRows = mode === "ruang-kosong" ? [] : isSearching ? searchResults : filteredRows;
 
   if (!canAccessPage("jadwal-kuliah")) {
     return <MasterAdminGuard sectionLabel="Jadwal Kuliah" backHref={defaultHomeHref} />;
@@ -315,18 +319,18 @@ export function JadwalKuliahView() {
             <span className="font-bold text-slate-900 dark:text-slate-100">{searchResults.length} sesi</span> cocok
             dengan &ldquo;{searchQuery.trim()}&rdquo;
           </p>
-          <WeekSchedule rows={searchResults} hide={null} onSelect={setSelected} />
+          <WeekSchedule rows={visibleRows} hide={null} onSelect={setSelected} />
         </section>
       ) : mode === "hari-ini" && days.length > 1 ? (
-        <WeekSchedule rows={filteredRows} hide="dosen" onSelect={setSelected} />
+        <WeekSchedule rows={visibleRows} hide="dosen" onSelect={setSelected} />
       ) : mode === "hari-ini" ? (
-        filteredRows.length === 0 ? (
+        visibleRows.length === 0 ? (
           <p className="p-6 text-center text-sm text-slate-600 dark:text-slate-400 rounded-xl border border-dashed border-slate-300 dark:border-slate-700">
             Tidak ada perkuliahan hari {DAY_LABELS[days[0]]}.
           </p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
-            {filteredRows.map((row) => (
+            {visibleRows.map((row) => (
               <SessionCard
                 key={row.schedule.id}
                 row={row}
@@ -343,11 +347,13 @@ export function JadwalKuliahView() {
         </p>
       ) : (
         <WeekSchedule
-          rows={filteredRows}
+          rows={visibleRows}
           hide={activeSelection && activeSelection.ids.length === 1 ? activeSelection.hide : null}
           onSelect={setSelected}
         />
       )}
+
+      <ShownClassesSummary rows={visibleRows} />
 
       <Drawer
         isOpen={Boolean(selected)}

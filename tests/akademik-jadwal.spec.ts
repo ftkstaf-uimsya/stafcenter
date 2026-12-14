@@ -72,8 +72,10 @@ test.describe("Akademik: Jadwal Kuliah (Non-Destruktif)", () => {
     await page.getByRole("button", { name: "Pilih Semua" }).click();
     const optionCount = await classList.getByRole("option").count();
     await expect(classList.getByRole("option", { selected: true })).toHaveCount(optionCount);
+    await expect(page.getByRole("region", { name: "Ringkasan kelas ditampilkan" })).toBeVisible();
     await page.getByRole("button", { name: "Kosongkan" }).click();
     await expect(page.getByText("Pilih minimal satu kelas untuk melihat jadwalnya.")).toBeVisible();
+    await expect(page.getByRole("region", { name: "Ringkasan kelas ditampilkan" })).toHaveCount(0);
     await page.keyboard.press("Escape");
 
     await page.getByLabel("Cari Jadwal").fill("kata-yang-tidak-ada");

@@ -14,7 +14,7 @@ import {
 import { buildJadwalWorkbookBuffer, parseJadwalWorkbook, type JadwalSheetRow } from "../src/lib/akademik/excel";
 import { planScheduleImport, type ExistingMasters } from "../src/lib/akademik/import-plan";
 import { computeRoomAvailability, dayOfWeekFromDate, findRoomScheduleClashes } from "../src/lib/akademik/room-availability";
-import { buildScheduleRows } from "../src/lib/akademik/rows";
+import { buildScheduleRows, summarizeShownClasses } from "../src/lib/akademik/rows";
 import { matchesSearch, parseSearchTerms } from "../src/lib/akademik/search";
 import { reconcileSelection } from "../src/lib/akademik/selection";
 import { PRODI_LABELS } from "../src/lib/supabase/seed-data";
@@ -223,6 +223,23 @@ test.describe("Akademik: logika jadwal kuliah", () => {
     expect(reconcileSelection(["c", "x"], available)).toEqual(["c"]);
     expect(reconcileSelection(["x", "y"], available)).toEqual(["a"]);
     expect(reconcileSelection([], available)).toEqual([]);
+  });
+
+  test("ringkasan kelas: per prodi, jumlah sesi tampil, kondisional, sesi tanpa kelas dilewati", () => {
+    const [first] = ROWS;
+    const pba7 = {
+      ...first,
+      schedule: { ...first.schedule, id: "s9", class_id: "k9" },
+      academicClass: { ...first.academicClass, id: "k9", prodi: "PBA" } as AcademicClass,
+      classLabel: "PBA-7A",
+      isConditional: true,
+    };
+    const orphan = { ...first, schedule: { ...first.schedule, id: "s10" }, academicClass: null };
+    expect(summarizeShownClasses([...ROWS, pba7, orphan])).toEqual([
+      { prodi: "MPI", classes: [{ classId: "k1", classLabel: "MPI-1A", sessionCount: 2, isConditional: false }] },
+      { prodi: "PBA", classes: [{ classId: "k9", classLabel: "PBA-7A", sessionCount: 1, isConditional: true }] },
+    ]);
+    expect(summarizeShownClasses([])).toEqual([]);
   });
 
   test("templat kosong bisa dibaca ulang tanpa baris", async () => {
