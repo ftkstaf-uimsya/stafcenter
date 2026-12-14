@@ -56,9 +56,26 @@ test.describe("Akademik: Jadwal Kuliah (Non-Destruktif)", () => {
     const tabs = page.getByRole("tab", { name: /Per Kelas/ });
     await expect(failed.or(tabs)).toBeVisible();
     test.skip(await failed.isVisible(), "Tabel jadwal belum ada di database (migrasi 015 belum dijalankan).");
-    for (const name of [/Hari Ini/, /Per Kelas/, /Per Dosen/, /Per Ruang/, /Ruang Kosong/]) {
+    for (const name of [/Per Hari/, /Per Kelas/, /Per Dosen/, /Per Ruang/, /Ruang Kosong/]) {
       await expect(page.getByRole("tab", { name })).toBeVisible();
     }
+    const days = page.getByRole("group", { name: "Pilih hari" });
+    await days.getByRole("button", { name: "Semua" }).click();
+    await expect(days.getByRole("button", { name: "Senin" })).toHaveAttribute("aria-pressed", "true");
+    await expect(days.getByRole("button", { name: "Sabtu" })).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("tab", { name: /Per Hari/ }).click();
+    await expect(days.getByRole("button", { pressed: true })).toHaveCount(1);
+
+    await page.getByRole("tab", { name: /Per Kelas/ }).click();
+    await page.getByRole("button", { name: "Kelas", exact: true }).click();
+    const classList = page.getByRole("listbox", { name: "Kelas" });
+    await page.getByRole("button", { name: "Pilih Semua" }).click();
+    const optionCount = await classList.getByRole("option").count();
+    await expect(classList.getByRole("option", { selected: true })).toHaveCount(optionCount);
+    await page.getByRole("button", { name: "Kosongkan" }).click();
+    await expect(page.getByText("Pilih minimal satu kelas untuk melihat jadwalnya.")).toBeVisible();
+    await page.keyboard.press("Escape");
+
     await page.getByLabel("Cari Jadwal").fill("kata-yang-tidak-ada");
     await expect(page.getByRole("status").filter({ hasText: "0 sesi" })).toBeVisible();
     await page.getByLabel("Cari Jadwal").fill("");

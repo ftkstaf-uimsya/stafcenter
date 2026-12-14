@@ -6,10 +6,12 @@ import { useSarpras } from "@/lib/supabase/sarpras-context";
 import { useJadwal } from "@/lib/akademik/use-jadwal";
 import { buildScheduleRows, sortByDayAndTime, type ScheduleRow } from "@/lib/akademik/rows";
 import { matchesSearch, parseSearchTerms } from "@/lib/akademik/search";
+import { reconcileSelection } from "@/lib/akademik/selection";
 import {
   CONDITIONAL_CLASS_LABEL,
   CONDITIONAL_SEMESTER_MIN,
   DAY_LABELS,
+  DAY_ORDER,
   formatPeriodLabel,
   formatTimeRange,
   getJakartaDayAndTime,
@@ -19,6 +21,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { Select } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { MultiSelect } from "@/components/ui/multi-select";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Drawer } from "@/components/ui/drawer";
@@ -29,7 +32,7 @@ import { SessionCard, WeekSchedule } from "@/components/akademik/week-schedule";
 import { EmptyRoomsPanel } from "@/components/akademik/empty-rooms-panel";
 import { ScheduleFormModal } from "@/components/akademik/schedule-form-modal";
 import { ImportJadwalModal } from "@/components/akademik/import-jadwal-modal";
-import type { CourseSchedule } from "@/types/akademik";
+import type { CourseSchedule, DayOfWeek } from "@/types/akademik";
 
 type ViewMode = "hari-ini" | "kelas" | "dosen" | "ruang" | "ruang-kosong";
 
@@ -42,10 +45,12 @@ export function JadwalKuliahView() {
   const [mode, setMode] = useState<ViewMode>("hari-ini");
   const [prodiFilter, setProdiFilter] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
-  const [classId, setClassId] = useState("");
-  const [lecturerId, setLecturerId] = useState("");
-  const [roomId, setRoomId] = useState("");
   const [now, setNow] = useState(() => getJakartaDayAndTime());
+  const [days, setDays] = useState<DayOfWeek[]>(() => [now.day]);
+  // null = belum dipilih, sehingga opsi pertama yang dipakai.
+  const [classSelection, setClassSelection] = useState<string[] | null>(null);
+  const [lecturerSelection, setLecturerSelection] = useState<string[] | null>(null);
+  const [roomSelection, setRoomSelection] = useState<string[] | null>(null);
 
   const [selected, setSelected] = useState<ScheduleRow | null>(null);
   const [formOpen, setFormOpen] = useState(false);
@@ -97,19 +102,17 @@ export function JadwalKuliahView() {
     return [...seen].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label));
   }, [prodiRows]);
 
-  useEffect(() => {
-    if (!classOptions.some((o) => o.value === classId)) setClassId(classOptions[0]?.value ?? "");
-  }, [classId, classOptions]);
-  useEffect(() => {
-    if (!lecturerOptions.some((o) => o.value === lecturerId)) setLecturerId(lecturerOptions[0]?.value ?? "");
-  }, [lecturerId, lecturerOptions]);
-  useEffect(() => {
-    if (!roomOptions.some((o) => o.value === roomId)) setRoomId(roomOptions[0]?.value ?? "");
-  }, [roomId, roomOptions]);
-
-  const todayRows = useMemo(
-    () => prodiRows.filter((r) => r.schedule.day_of_week === now.day),
-    [now.day, prodiRows]
+  const classIds = useMemo(
+    () => reconcileSelection(classSelection, classOptions.map((o) => o.value)),
+    [classOptions, classSelection]
+  );
+  const lecturerIds = useMemo(
+    () => reconcileSelection(lecturerSelection, lecturerOptions.map((o) => o.value)),
+    [lecturerOptions, lecturerSelection]
+  );
+  const roomIds = useMemo(
+    () => reconcileSelection(roomSelection, roomOptions.map((o) => o.value)),
+    [roomOptions, roomSelection]
   );
 
   const searchTerms = useMemo(() => parseSearchTerms(searchQuery), [searchQuery]);
@@ -120,13 +123,13 @@ export function JadwalKuliahView() {
   );
 
   const filteredRows = useMemo(() => {
-    if (mode === "kelas") return prodiRows.filter((r) => r.schedule.class_id === classId);
+    if (mode === "kelas") return prodiRows.filter((r) => classIds.includes(r.schedule.class_id));
     if (mode === "dosen") {
-      return prodiRows.filter((r) => (r.schedule.lecturer_id ?? TEAM_FILTER) === lecturerId);
+      return prodiRows.filter((r) => lecturerIds.includes(r.schedule.lecturer_id ?? TEAM_FILTER));
     }
-    if (mode === "ruang") return prodiRows.filter((r) => r.schedule.room_id === roomId);
-    return todayRows;
-  }, [classId, lecturerId, mode, prodiRows, roomId, todayRows]);
+    if (mode === "ruang") return prodiRows.filter((r) => r.schedule.room_id !== null && roomIds.includes(r.schedule.room_id));
+    return prodiRows.filter((r) => days.includes(r.schedule.day_of_week));
+  }, [classIds, days, lecturerIds, mode, prodiRows, roomIds]);
 
   if (!canAccessPage("jadwal-kuliah")) {
     return <MasterAdminGuard sectionLabel="Jadwal Kuliah" backHref={defaultHomeHref} />;
@@ -148,35 +151,63 @@ export function JadwalKuliahView() {
     setFormOpen(true);
   };
 
+  // Klik tab Per Hari selalu kembali ke hari ini, sesuai keputusan pemilik.
+  const changeMode = (next: ViewMode) => {
+    if (next === "hari-ini") setDays([now.day]);
+    setMode(next);
+  };
+
+  // Hari terakhir yang aktif tidak bisa dimatikan agar tampilan tidak pernah kosong tanpa sebab.
+  const toggleDay = (day: DayOfWeek) =>
+    setDays((prev) =>
+      prev.includes(day) ? (prev.length > 1 ? prev.filter((d) => d !== day) : prev) : DAY_ORDER.filter((d) => d === day || prev.includes(d))
+    );
+
+  const activeSelection =
+    mode === "kelas"
+      ? { ids: classIds, noun: "kelas", hide: "kelas" as const }
+      : mode === "dosen"
+        ? { ids: lecturerIds, noun: "dosen", hide: "dosen" as const }
+        : mode === "ruang"
+          ? { ids: roomIds, noun: "ruang", hide: "ruang" as const }
+          : null;
+
   const selector =
     mode === "kelas" ? (
-      <Select
+      <MultiSelect
         label="Kelas"
-        value={classId}
-        onChange={(e) => setClassId(e.target.value)}
-        searchable
+        value={classIds}
+        onChange={setClassSelection}
         options={classOptions}
+        placeholder="Pilih kelas"
         emptyText="Belum ada kelas terjadwal."
       />
     ) : mode === "dosen" ? (
-      <Select
+      <MultiSelect
         label="Dosen"
-        value={lecturerId}
-        onChange={(e) => setLecturerId(e.target.value)}
-        searchable
+        value={lecturerIds}
+        onChange={setLecturerSelection}
         options={lecturerOptions}
+        placeholder="Pilih dosen"
         emptyText="Belum ada dosen terjadwal."
       />
     ) : mode === "ruang" ? (
-      <Select
+      <MultiSelect
         label="Ruang"
-        value={roomId}
-        onChange={(e) => setRoomId(e.target.value)}
-        searchable
+        value={roomIds}
+        onChange={setRoomSelection}
         options={roomOptions}
+        placeholder="Pilih ruang"
         emptyText="Belum ada ruang terjadwal."
       />
     ) : null;
+
+  const dayButton = (active: boolean) =>
+    `min-h-[44px] px-3 rounded-lg border text-xs font-semibold transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-campus-navy dark:focus-visible:ring-sky-400 ${
+      active
+        ? "border-campus-navy bg-campus-navy text-white dark:border-sky-400 dark:bg-sky-400 dark:text-slate-950"
+        : "border-slate-300 bg-white text-slate-800 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+    }`;
 
   return (
     <div className="space-y-5">
@@ -201,9 +232,9 @@ export function JadwalKuliahView() {
       <SegmentedTabs<ViewMode>
         ariaLabel="Cara melihat jadwal"
         activeId={mode}
-        onChange={setMode}
+        onChange={changeMode}
         tabs={[
-          { id: "hari-ini", label: `Hari Ini (${DAY_LABELS[now.day]})`, icon: CalendarDays, count: todayRows.length },
+          { id: "hari-ini", label: "Per Hari", icon: CalendarDays },
           { id: "kelas", label: "Per Kelas", icon: Users },
           { id: "dosen", label: "Per Dosen", icon: GraduationCap },
           { id: "ruang", label: "Per Ruang", icon: Building2 },
@@ -242,6 +273,28 @@ export function JadwalKuliahView() {
             {isSearching ? null : selector}
           </>
         ) : null}
+        {mode === "hari-ini" && !isSearching ? (
+          <div role="group" aria-label="Pilih hari" className="sm:col-span-2 xl:col-span-4 flex flex-wrap items-center gap-1.5">
+            {DAY_ORDER.map((day) => (
+              <button
+                key={day}
+                type="button"
+                aria-pressed={days.includes(day)}
+                onClick={() => toggleDay(day)}
+                className={dayButton(days.includes(day))}
+              >
+                {DAY_LABELS[day]}
+              </button>
+            ))}
+            <span className="mx-1 h-6 w-px bg-slate-200 dark:bg-slate-700" aria-hidden="true" />
+            <Button type="button" variant="outline" size="sm" onClick={() => setDays([now.day])}>
+              Hari Ini
+            </Button>
+            <Button type="button" variant="outline" size="sm" onClick={() => setDays(DAY_ORDER)}>
+              Semua
+            </Button>
+          </div>
+        ) : null}
       </section>
 
       {mode === "ruang-kosong" ? (
@@ -264,10 +317,12 @@ export function JadwalKuliahView() {
           </p>
           <WeekSchedule rows={searchResults} hide={null} onSelect={setSelected} />
         </section>
+      ) : mode === "hari-ini" && days.length > 1 ? (
+        <WeekSchedule rows={filteredRows} hide="dosen" onSelect={setSelected} />
       ) : mode === "hari-ini" ? (
         filteredRows.length === 0 ? (
           <p className="p-6 text-center text-sm text-slate-600 dark:text-slate-400 rounded-xl border border-dashed border-slate-300 dark:border-slate-700">
-            Tidak ada perkuliahan hari {DAY_LABELS[now.day]}.
+            Tidak ada perkuliahan hari {DAY_LABELS[days[0]]}.
           </p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
@@ -282,10 +337,14 @@ export function JadwalKuliahView() {
             ))}
           </div>
         )
+      ) : activeSelection && activeSelection.ids.length === 0 ? (
+        <p className="p-6 text-center text-sm text-slate-600 dark:text-slate-400 rounded-xl border border-dashed border-slate-300 dark:border-slate-700">
+          Pilih minimal satu {activeSelection.noun} untuk melihat jadwalnya.
+        </p>
       ) : (
         <WeekSchedule
           rows={filteredRows}
-          hide={mode === "kelas" ? "kelas" : mode === "dosen" ? "dosen" : "ruang"}
+          hide={activeSelection && activeSelection.ids.length === 1 ? activeSelection.hide : null}
           onSelect={setSelected}
         />
       )}

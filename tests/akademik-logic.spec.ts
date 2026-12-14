@@ -16,6 +16,7 @@ import { planScheduleImport, type ExistingMasters } from "../src/lib/akademik/im
 import { computeRoomAvailability, dayOfWeekFromDate, findRoomScheduleClashes } from "../src/lib/akademik/room-availability";
 import { buildScheduleRows } from "../src/lib/akademik/rows";
 import { matchesSearch, parseSearchTerms } from "../src/lib/akademik/search";
+import { reconcileSelection } from "../src/lib/akademik/selection";
 import { PRODI_LABELS } from "../src/lib/supabase/seed-data";
 import type { CourseSchedule } from "../src/types/akademik";
 import type { AcademicClass, Booking, Course, Lecturer, Room } from "../src/types/sarpras";
@@ -211,6 +212,17 @@ test.describe("Akademik: logika jadwal kuliah", () => {
     const c22 = computeRoomAvailability(slot, ROWS, ROOMS, bookings, ["Ruang Kelas"]).find((a) => a.room.code === "C22");
     expect(c22?.state).toBe("kosong");
     expect(c22?.bookings.map((b) => b.id)).toEqual(["b1"]);
+  });
+
+  test("multi-pilih: bawaan opsi pertama, pilihan usang dibuang, kosong disengaja dibiarkan", () => {
+    const available = ["a", "b", "c"];
+    expect(reconcileSelection(null, available)).toEqual(["a"]);
+    expect(reconcileSelection(null, [])).toEqual([]);
+    const kept = ["b", "c"];
+    expect(reconcileSelection(kept, available)).toBe(kept);
+    expect(reconcileSelection(["c", "x"], available)).toEqual(["c"]);
+    expect(reconcileSelection(["x", "y"], available)).toEqual(["a"]);
+    expect(reconcileSelection([], available)).toEqual([]);
   });
 
   test("templat kosong bisa dibaca ulang tanpa baris", async () => {
